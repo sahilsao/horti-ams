@@ -1,0 +1,20 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+<MudNavMenu>
+    <AuthorizeView Roles="Admin">
+        <Authorized>
+            <MudNavLink Href="admin/dashboard" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">@Lang.Text("Admin Dashboard", "एडमिन डैशबोर्ड")</MudNavLink>
+            <MudNavLink Href="admin/employees-management" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.PersonAdd">@Lang.Text("Employee Management", "कर्मचारी प्रबंधन")</MudNavLink>
+            <MudNavLink Href="admin/add-posts" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.PostAdd">@Lang.Text("Add Employee Posts", "कर्मचारी के पद जोड़ें")</MudNavLink>
+            <MudNavLink Href="admin/update-district-password" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Password">@Lang.Text("Update District Password", "जिला पासवर्ड बदलें")</MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView Roles="District">
+        <Authorized>
+            <MudNavLink Href="district/dashboard" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">@Lang.Text("District Dashboard", "जिला डैशबोर्ड")</MudNavLink>
+            <MudNavLink Href="district/employee-attendance-entry-form" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.PersonAddAlt">@Lang.Text("Employee Attendance Entry", "कर्मचारी की उपस्थिति दर्ज करें")</MudNavLink>
+        </Authorized>
+    </AuthorizeView>
+</MudNavMenu>
+
+
+

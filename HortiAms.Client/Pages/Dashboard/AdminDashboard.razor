@@ -1,0 +1,239 @@
+﻿@page "/admin/dashboard"
+@using HortiAms.Shared.Models.Attendance
+@using HortiAms.Shared.Interfaces.Dashboard
+@using HortiAms.Shared.Interfaces.Districts
+@using HortiAms.Shared.Dtos.Districts
+@using HortiAms.Client.Services.Auth
+@inject IDistrictsService DistrictsService
+@inject IAttendanceSummaryService AttendanceSummaryService
+@inject IUserContextService UserContextService
+@inject ISnackbar Snackbar
+@attribute [Authorize(Roles = "Admin")]
+
+<MudText Typo="Typo.h5" Class="mb-4">@Lang.Text("Admin Dashboard", "एडमिन डैशबोर्ड")</MudText>
+
+<MudStack Row AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
+        @_selectedDate?.ToString("MMMM yyyy") &nbsp;·&nbsp;
+        @DaysInSelectedMonth @Lang.Text("days", "दिन")
+    </MudText>
+
+    <MudDatePicker Date="_selectedDate"
+                   DateChanged="OnDateChanged"
+                   OpenTo="OpenTo.Year"
+                   FixDay="1"
+                   DateFormat="MMMM yyyy"
+                   MinDate="@(new DateTime(DateTime.Now.Year, 1, 1))"
+                   MaxDate="@(new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1))"
+                   Variant="Variant.Outlined"
+                   Style="max-width:300px" />
+
+    <MudSpacer />
+
+    <MudSelect T="string"
+               Label="@Lang.Text("District/Office", "जिला/कार्यालय")"
+               Placeholder="@Lang.Text("--Select District/Office--", "--जिला/कार्यालय चुने--")"
+               Value="@_selectedDistrict"
+               Variant="Variant.Outlined"
+               ValueChanged="OnDistrictChanged">
+        <MudSelectItem T="string" Value="@AllDistrictsKey">
+            @Lang.Text("-- All Districts --", "-- सभी जिले --")
+        </MudSelectItem>
+        @foreach (var district in _districts)
+        {
+            <MudSelectItem Value="@district.DistrictId.ToString()">
+                @(Lang.IsHindi ? district.DistrictNameHindi : district.DistrictName)
+            </MudSelectItem>
+        }
+    </MudSelect>
+</MudStack>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" Class="mb-4" />
+}
+else if (GroupedSummaries.Any())
+{
+    <MudTable Items="@FlatRows" Hover Bordered Elevation="2" FixedHeader="true" Breakpoint="Breakpoint.None" Outlined>
+        <HeaderContent>
+            <MudTh Style="text-align:center">@Lang.Text("S.No", "क्र.")</MudTh>
+            <MudTh>@Lang.Text("Officer/Employee", "अधिकारी/कर्मचारी का नाम")</MudTh>
+            <MudTh>@Lang.Text("Post", "पदनाम")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Total Days In This Month", "माह में कुल दिवस")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Present Days In This Month", "माह में कुल उपस्थित दिवस")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Absent Days In This Month", "माह में कुल अनुपस्थित दिवस")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Casual Leave Days In This Month", "माह में लिए गये आकस्मिक अवकाश")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Total Casual Leave Taken Till Date", "अब तक लिए गये आकस्मिक अवकाश")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Casual Leave Remaining", "आकस्मिक अवकाश शेष")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Optional Leave In This Month", "माह में लिए गये ऐच्छिक अवकाश")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Optional Leave Remaining", "ऐच्छिक अवकाश शेष")</MudTh>
+            <MudTh Style="text-align:center">@Lang.Text("Total Paid Days", "कुल वेतन देय दिवस")</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            @if (context.IsGroupHeader)
+            {
+                <MudTd colspan="12" Style="background-color:var(--mud-palette-background-grey); padding:8px 12px; text-align:center;">
+                    <MudText Typo="Typo.subtitle2" Style="font-weight:700; letter-spacing:0.03em;">
+                        @context.GroupLabel
+                    </MudText>
+                </MudTd>
+            }
+            else
+            {
+                <MudTd Style="text-align:center">@context.RowIndex</MudTd>
+                <MudTd>
+                    <MudText Typo="Typo.body2" Style="font-weight:500">@context.Data!.EmployeeName</MudText>
+                </MudTd>
+                <MudTd>
+                    <MudText Typo="Typo.body2">
+                        @(Lang.IsHindi ? context.Data!.PostNameHin : context.Data!.PostNameEng)
+                    </MudText>
+                </MudTd>
+                <MudTd Style="text-align:center">@context.Data!.TotalDaysInMonth</MudTd>
+                <MudTd Style="text-align:center">
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success">@context.Data!.PresentDays</MudChip>
+                </MudTd>
+                <MudTd Style="text-align:center">
+                    <MudChip T="string" Size="Size.Small" Color="Color.Error">@context.Data!.AbsentDays</MudChip>
+                </MudTd>
+                <MudTd Style="text-align:center">@context.Data!.CasualLeaveThisMonth</MudTd>
+                <MudTd Style="text-align:center">@context.Data!.CasualLeaveTakenTotal</MudTd>
+                <MudTd Style="text-align:center">
+                    <MudText Color="@(context.Data!.CasualLeaveRemaining <= 3 ? Color.Error : Color.Success)">
+                        @context.Data.CasualLeaveRemaining
+                    </MudText>
+                </MudTd>
+                <MudTd Style="text-align:center">@context.Data!.OptionalLeaveThisMonth</MudTd>
+                <MudTd Style="text-align:center">
+                    <MudText Color="@(context.Data!.OptionalLeaveRemaining == 0 ? Color.Error : Color.Success)">
+                        @context.Data.OptionalLeaveRemaining
+                    </MudText>
+                </MudTd>
+                <MudTd Style="text-align:center">
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info">@context.Data!.PaidDays</MudChip>
+                </MudTd>
+            }
+        </RowTemplate>
+    </MudTable>
+}
+else if (!_loading)
+{
+    <MudAlert Severity="Severity.Info">
+        @Lang.Text("No attendance data for this month.", "इस माह के लिए कोई उपस्थिति डेटा नहीं है।")
+    </MudAlert>
+}
+
+@code {
+    private const string AllDistrictsKey = "__ALL__";
+
+    private class TableRow
+    {
+        public bool IsGroupHeader { get; init; }
+        public string? GroupLabel { get; init; }
+        public AttendanceModel? Data { get; init; }
+        public int RowIndex { get; init; }
+    }
+
+    private Dictionary<string, List<AttendanceModel>> GroupedSummaries { get; set; } = [];
+    private List<TableRow> FlatRows { get; set; } = [];
+
+    private CurrentUserInfo CurrentUser = new("", "", "");
+    private List<DistrictsDto> _districts = [];
+    private bool _loading;
+
+    private DateTime? _selectedDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    private string? _selectedDistrict = AllDistrictsKey;
+
+    private int SelectedMonth => _selectedDate?.Month ?? DateTime.Now.Month;
+    private int SelectedYear => _selectedDate?.Year ?? DateTime.Now.Year;
+    private int DaysInSelectedMonth => DateTime.DaysInMonth(SelectedYear, SelectedMonth);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await DistrictsService.GetDistrictsAsync();
+        if (result.IsSuccess)
+            _districts = result.Value!;
+        else
+            Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);
+
+        CurrentUser = await UserContextService.GetCurrentUserAsync();
+        await LoadSummaryAsync();
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        _loading = true;
+        GroupedSummaries = [];
+        FlatRows = [];
+        StateHasChanged();
+
+        if (_selectedDistrict == AllDistrictsKey)
+        {
+            var result = await AttendanceSummaryService.GetEmployeeWiseSummaryForAllDistrictsAsync(SelectedMonth, SelectedYear);
+
+            if (result.IsSuccess)
+            {
+                foreach (var (districtId, employees) in result.Value!)
+                {
+                    var district = _districts.FirstOrDefault(d => d.DistrictId.ToString() == districtId);
+                    var label = district is not null
+                        ? (Lang.IsHindi ? district.DistrictNameHindi : district.DistrictName)
+                        : districtId;
+
+                    if (employees.Any())
+                        GroupedSummaries[label] = employees;
+                }
+            }
+            else
+            {
+                Snackbar.Add(Lang.Text("Failed to load summary.", "सारांश लोड करने में विफल।"), Severity.Warning);
+            }
+        }
+        else if (!string.IsNullOrEmpty(_selectedDistrict))
+        {
+            var result = await AttendanceSummaryService.GetEmployeeWiseSummaryAsync(
+                _selectedDistrict, SelectedMonth, SelectedYear);
+
+            if (result.IsSuccess && result.Value!.Any())
+            {
+                var district = _districts.FirstOrDefault(d => d.DistrictId.ToString() == _selectedDistrict);
+                var label = district is not null
+                    ? (Lang.IsHindi ? district.DistrictNameHindi : district.DistrictName)
+                    : _selectedDistrict;
+
+                GroupedSummaries[label] = result.Value!;
+            }
+        }
+
+        FlatRows = BuildFlatRows(GroupedSummaries);
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private static List<TableRow> BuildFlatRows(Dictionary<string, List<AttendanceModel>> groups)
+    {
+        var rows = new List<TableRow>();
+        var globalIndex = 1;
+
+        foreach (var (districtLabel, employees) in groups)
+        {
+            rows.Add(new TableRow { IsGroupHeader = true, GroupLabel = districtLabel });
+            foreach (var emp in employees)
+                rows.Add(new TableRow { IsGroupHeader = false, Data = emp, RowIndex = globalIndex++ });
+        }
+
+        return rows;
+    }
+
+    private async Task OnDateChanged(DateTime? date)
+    {
+        _selectedDate = date;
+        await LoadSummaryAsync();
+    }
+
+    private async Task OnDistrictChanged(string value)
+    {
+        _selectedDistrict = value;
+        await LoadSummaryAsync();
+    }
+}

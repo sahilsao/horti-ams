@@ -1,0 +1,273 @@
+﻿@page "/admin/employees-management"
+@using HortiAms.Shared.Interfaces.Districts
+@using HortiAms.Shared.Dtos.Districts
+@using HortiAms.Shared.Interfaces.Posts
+@using HortiAms.Shared.Dtos.Posts
+@using HortiAms.Shared.Interfaces.Employee
+@using HortiAms.Shared.Models.Employee
+@inject IDistrictsService DistrictsService
+@inject IPostsService PostsService
+@inject IEmployeeService EmployeeService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@Lang.Text("Employee Management", "कर्मचारी प्रबंधन")</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-4">@Lang.Text("Employee Management", "कर्मचारी प्रबंधन")</MudText>
+
+<MudTable Items="@Employees"
+          Dense
+          Hover
+          Bordered
+          Breakpoint="Breakpoint.None"
+          Loading="@_loading"
+          LoadingProgressColor="Color.Primary"
+          Filter="new Func<EmployeeModel, bool>(FilterEmployees)">
+
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">
+            @Lang.Text("Employee List", "कर्मचारी सूची")
+        </MudText>
+        <MudSpacer />
+        <MudSelect T="string"
+                   Value="@_selectedDistrictId"
+                   ValueChanged="@OnDistrictFilterChanged"
+                   Placeholder="@Lang.Text("All Districts", "सभी जिले")"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense"
+                   Dense="true"
+                   Class="mt-0 mr-3"
+                   Clearable="true">
+            @foreach (var d in Districts)
+            {
+                <MudSelectItem Value="@d.DistrictId.ToString()">
+                    @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                </MudSelectItem>
+            }
+        </MudSelect>
+        <MudTextField @bind-Value="_searchString"
+                      Placeholder="@Lang.Text("Search", "खोजें")"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      IconSize="Size.Medium"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Class="mt-0 mr-3" />
+        <MudButton Variant="Variant.Filled"
+                   Class="m-4"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.PersonAdd"
+                   OnClick="OpenAddDialogAsync">
+            @Lang.Text("Add Employee", "कर्मचारी जोड़े")
+        </MudButton>
+    </ToolBarContent>
+
+    <HeaderContent>
+        <MudTh>
+            <MudTableSortLabel SortBy="new Func<EmployeeModel, object>(x => x.EmployeeId)">#</MudTableSortLabel>
+        </MudTh>
+        <MudTh>@Lang.Text("Officer/Employee Code", "अधिकारी/कर्मचारी कोड")</MudTh>
+        <MudTh>@Lang.Text("Officer/Employee Name", "अधिकारी/कर्मचारी का नाम")</MudTh>
+        <MudTh>@Lang.Text("District", "जिला")</MudTh>
+        <MudTh>@Lang.Text("Block", "विकासखंड")</MudTh>
+        <MudTh>@Lang.Text("Post", "पद")</MudTh>
+        <MudTh>@Lang.Text("Father's Name", "पिता का नाम")</MudTh>
+        <MudTh>@Lang.Text("Mobile Number", "मोबाइल नंबर")</MudTh>
+        <MudTh>
+            <MudTableSortLabel SortBy="new Func<EmployeeModel, object>(x => x.CasualLeaveTakenTotal)">
+                @Lang.Text("Total Casual Leave Taken Till Date", "अब तक लिए गये आकस्मिक अवकाश")
+            </MudTableSortLabel>
+        </MudTh>
+        <MudTh>
+            <MudTableSortLabel SortBy="new Func<EmployeeModel, object>(x => x.OptionalLeaveTakenTotal)">
+                @Lang.Text("Total Optional Leave Taken Till Date", "अब तक लिए गये ऐच्छिक अवकाश")
+            </MudTableSortLabel>
+        </MudTh>
+        <MudTh>@Lang.Text("Actions", "कार्रवाई")</MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd>@context.EmployeeId</MudTd>
+        <MudTd>@context.EmployeeCode</MudTd>
+        <MudTd>@context.EmployeeName</MudTd>
+        <MudTd DataLabel="@Lang.Text("District", "जिला")">
+            @(Lang.IsHindi ? context.DistrictNameHindi : context.DistrictName)
+        </MudTd>
+        <MudTd DataLabel="@Lang.Text("Block", "विकासखंड")">
+            @(Lang.IsHindi ? context.BlockNameHin : context.BlockNameEng)
+        </MudTd>
+        <MudTd DataLabel="@Lang.Text("Post", "पद")">
+            @(Lang.IsHindi ? context.PostNameHin : context.PostNameEng)
+        </MudTd>
+        <MudTd>@context.EmployeeFatherName</MudTd>
+        <MudTd>@context.EmployeeMobileNumber</MudTd>
+        <MudTd>@context.CasualLeaveTakenTotal</MudTd>
+        <MudTd>@context.OptionalLeaveTakenTotal</MudTd>
+        <MudTd>
+            <MudStack Row="true" Spacing="1">
+                <MudTooltip Text="@Lang.Text("Edit", "सुधारें")">
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                   Color="Color.Primary"
+                                   Size="Size.Small"
+                                   OnClick="@(() => OpenEditDialogAsync(context))" />
+                </MudTooltip>
+                <MudTooltip Text="@Lang.Text("Delete", "हटाएं")">
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Color="Color.Error"
+                                   Size="Size.Small"
+                                   OnClick="@(() => DeleteEmployeeAsync(context))" />
+                </MudTooltip>
+            </MudStack>
+        </MudTd>
+    </RowTemplate>
+
+    <NoRecordsContent>
+        <MudText Typo="Typo.body1" Class="pa-4">
+            @Lang.Text("No employees found", "कोई कर्मचारी नहीं मिला")
+        </MudText>
+    </NoRecordsContent>
+
+    <LoadingContent>
+        <MudText Typo="Typo.body1" Class="pa-4">
+            @Lang.Text("Loading...", "लोड हो रहा है...")
+        </MudText>
+    </LoadingContent>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
+
+@code {
+    private List<EmployeeModel> Employees = [];
+    private List<DistrictsDto> Districts = [];
+    private List<PostsDto> Posts = [];
+    private string _searchString = "";
+    private string? _selectedDistrictId = null;
+    private bool _loading = false;
+
+    private readonly DialogOptions _dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Medium,
+        FullWidth = true,
+        CloseOnEscapeKey = false,
+        CloseButton = true,
+        BackdropClick = false
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await DistrictsService.GetDistrictsAsync();
+        if (result.IsSuccess)
+            Districts = result.Value!;
+        else
+            Snackbar.Add(result.Error!, Severity.Error);
+
+        var result1 = await PostsService.GetPostsAsync();
+        if (result1.IsSuccess)
+            Posts = result1.Value!;
+        else
+            Snackbar.Add(result1.Error!, Severity.Error);
+
+        await LoadEmployeesAsync();
+    }
+
+    private async Task LoadEmployeesAsync()
+    {
+        _loading = true;
+        var result = await EmployeeService.GetAllAsync();
+        if (result.IsSuccess)
+            Employees = result.Value!;
+        else
+            Snackbar.Add(result.Error!, Severity.Error);
+        _loading = false;
+    }
+
+    private bool FilterEmployees(EmployeeModel emp)
+    {
+        if (!string.IsNullOrEmpty(_selectedDistrictId)
+            && emp.DistrictId!.ToString() != _selectedDistrictId)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+
+        return emp.EmployeeName?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) == true
+            || emp.EmployeeFatherName?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) == true
+            || emp.EmployeeMobileNumber?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private void OnDistrictFilterChanged(string? districtId)
+    {
+        _selectedDistrictId = districtId;
+    }
+
+    private async Task OpenAddDialogAsync()
+    {
+        var parameters = new DialogParameters
+        {
+            { nameof(EmployeeFormDialog.Employee),     null },
+            { nameof(EmployeeFormDialog.Districts),    Districts },
+            { nameof(EmployeeFormDialog.Posts), Posts }
+        };
+
+        var dialog = await DialogService.ShowAsync<EmployeeFormDialog>(
+            Lang.Text("Add Employee", "कर्मचारी जोड़े"),
+            parameters,
+            _dialogOptions);
+
+        var result = await dialog.Result;
+        if (result is { Canceled: false })
+            await LoadEmployeesAsync();
+    }
+
+    private async Task OpenEditDialogAsync(EmployeeModel emp)
+    {
+        var parameters = new DialogParameters
+        {
+            { nameof(EmployeeFormDialog.Employee),     emp },
+            { nameof(EmployeeFormDialog.Districts),    Districts },
+            { nameof(EmployeeFormDialog.Posts), Posts }
+        };
+
+        var dialog = await DialogService.ShowAsync<EmployeeFormDialog>(
+            Lang.Text("Edit Employee", "कर्मचारी सुधारे करें"),
+            parameters,
+            _dialogOptions);
+
+        var result = await dialog.Result;
+        if (result is { Canceled: false })
+            await LoadEmployeesAsync();
+    }
+
+    private async Task DeleteEmployeeAsync(EmployeeModel emp)
+    {
+        bool? confirmed = await DialogService.ShowMessageBoxAsync(
+            Lang.Text("Confirm Delete", "हटाने की पुष्टि"),
+            (MarkupString)Lang.Text(
+                $"Are you sure you want to delete <strong style='color:red'>{emp.EmployeeName}</strong>?",
+                $"क्या आप  <strong style='color:red'>{emp.EmployeeName}</strong> को हटाना चाहते हैं?"),
+            yesText: Lang.Text("Delete", "हटाएं"),
+            cancelText: Lang.Text("Cancel", "रद्द करें"));
+
+        if (confirmed != true) return;
+
+        try
+        {
+            var result = await EmployeeService.DeleteAsync(emp.EmployeeId);
+            if (result.IsSuccess)
+            {
+                await LoadEmployeesAsync();
+                Snackbar.Add(Lang.Text("Successfully Deleted!", "सफलतापूर्वक हटाया गया।"), Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(result.Error!, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DialogService.ShowMessageBoxAsync(Lang.Text("Error", "त्रुटि"), ex.Message, yesText: "OK");
+        }
+    }
+}

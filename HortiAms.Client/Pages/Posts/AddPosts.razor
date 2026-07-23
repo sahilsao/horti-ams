@@ -1,0 +1,156 @@
+﻿@page "/admin/add-posts"
+@using HortiAms.Shared.Dtos.Posts
+@using HortiAms.Shared.Interfaces.Posts
+@inject IPostsService PostsService
+@inject ISnackbar Snackbar
+@attribute [Authorize(Roles = "Admin")]
+
+<MudText Typo="Typo.h5" Class="mb-4">
+    @Lang.Text("Employee Posts", "कर्मचारी पद")
+</MudText>
+
+<MudPaper MaxWidth="700px" Elevation="2">
+    <MudTabs Elevation="0" Rounded ApplyEffectsToContainer Class="pa-4">
+
+        <MudTabPanel Text="@Lang.Text("Post List", "पद सूची")">
+            @if (isLoadingList)
+            {
+                <MudProgressCircular Indeterminate Class="my-4" />
+            }
+            else if (!posts.Any())
+            {
+                <MudText Class="my-4">@Lang.Text("No posts found.", "कोई पद नहीं मिला।")</MudText>
+            }
+            else
+            {
+                <MudTable Items="@posts" Hover Class="mt-2">
+                    <HeaderContent>
+                        <MudTh>@Lang.Text("Post Name (English)", "पद का नाम (अंग्रेज़ी)")</MudTh>
+                        <MudTh>@Lang.Text("Post Name (Hindi)", "पद का नाम (हिंदी)")</MudTh>
+                        <MudTh>@Lang.Text("Post Code", "पद कोड")</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@Lang.Text("Post Name (English)", "पद का नाम (अंग्रेज़ी)")">@context.PostNameEng</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Post Name (Hindi)", "पद का नाम (हिंदी)")">@context.PostNameHin</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Post Code", "पद कोड")">@context.PostCode</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="@Lang.Text("Add Post", "पद जोड़ें")">
+            <EditForm Model="@formModel" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+
+                <MudTextField @bind-Value="formModel.PostNameEng"
+                              Label="@Lang.Text("Post Name (English)", "पद का नाम (अंग्रेज़ी)")"
+                              Variant="Variant.Outlined"
+                              Required
+                              RequiredError="@Lang.Text("Post name (English) is required", "अंग्रेज़ी में पद का नाम आवश्यक है")"
+                              Class="mb-3" />
+
+                <MudTextField @bind-Value="formModel.PostNameHin"
+                              Label="@Lang.Text("Post Name (Hindi)", "पद का नाम (हिंदी)")"
+                              Variant="Variant.Outlined"
+                              Required
+                              RequiredError="@Lang.Text("Post name (Hindi) is required", "हिंदी में पद का नाम आवश्यक है")"
+                              Class="mb-3" />
+
+                <MudTextField @bind-Value="formModel.PostCode"
+                              Label="@Lang.Text("Post Code", "पद कोड")"
+                              Variant="Variant.Outlined"
+                              Required
+                              HelperText="@Lang.Text("Post Code should be three alphabets eg: ABC", "पद कोड तीन अक्षरों का होना चाहिए, जैसे: ABC")"
+                              RequiredError="@Lang.Text("Post Code is required", "पद कोड आवश्यक है")"
+                              Class="mb-3" />
+
+                <MudStack Row Justify="Justify.FlexEnd" Class="mt-4" Spacing="2">
+                    <MudButton Variant="Variant.Text" OnClick="Cancel">
+                        @Lang.Text("Cancel", "रद्द करें")
+                    </MudButton>
+
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               ButtonType="ButtonType.Submit"
+                               Disabled="@isSaving">
+                        @if (isSaving)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
+                        }
+                        @Lang.Text("Save", "सहेजें")
+                    </MudButton>
+                </MudStack>
+            </EditForm>
+        </MudTabPanel>
+
+    </MudTabs>
+</MudPaper>
+
+@code {
+    // Local mutable form model — PostsDto is a record (immutable), so we build the
+    // DTO fresh from this on submit rather than binding MudTextField directly to it.
+    private class PostFormModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string PostNameEng { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required]
+        public string PostNameHin { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required]
+        public string PostCode { get; set; } = "";
+    }
+
+    private PostFormModel formModel = new();
+    private List<PostsDto> posts = [];
+    private bool isSaving = false;
+    private bool isLoadingList = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPosts();
+    }
+
+    private async Task LoadPosts()
+    {
+        isLoadingList = true;
+
+        var result = await PostsService.GetPostsAsync();
+
+        if (result.IsSuccess)
+            posts = result.Value!;
+        else
+            Snackbar.Add(result.Error!, Severity.Error);
+
+        isLoadingList = false;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSaving = true;
+
+        var dto = new PostsDto
+        {
+            PostCode = formModel.PostCode,
+            PostNameEng = formModel.PostNameEng,
+            PostNameHin = formModel.PostNameHin
+        };
+        var result = await PostsService.AddAsync(dto);
+
+        if (result.IsSuccess)
+        {
+            Snackbar.Add(Lang.Text("Post added successfully.", "पद सफलतापूर्वक जोड़ा गया।"), Severity.Success);
+            formModel = new PostFormModel();
+            await LoadPosts();
+        }
+        else
+        {
+            Snackbar.Add(result.Error!, Severity.Error);
+        }
+
+        isSaving = false;
+    }
+
+    private void Cancel()
+    {
+        formModel = new PostFormModel();
+    }
+}

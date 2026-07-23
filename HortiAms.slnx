@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="HortiAms.Api/HortiAms.Api.csproj" />
+  <Project Path="HortiAms.Client/HortiAms.Client.csproj" />
+  <Project Path="HortiAms.Shared/HortiAms.Shared.csproj" />
+</Solution>

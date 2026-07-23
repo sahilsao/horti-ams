@@ -1,0 +1,6 @@
+@HortiAms.Api_HostAddress = http://localhost:5152
+
+GET {{HortiAms.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

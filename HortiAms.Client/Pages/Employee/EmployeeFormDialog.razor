@@ -1,0 +1,273 @@
+﻿@using HortiAms.Shared.Interfaces.Blocks
+@using HortiAms.Shared.Dtos.Blocks
+@using HortiAms.Shared.Dtos.Posts
+@using HortiAms.Shared.Dtos.Districts
+@using HortiAms.Shared.Interfaces.Employee
+@using HortiAms.Shared.Models.Employee
+@inject IBlocksService BlockService
+@inject IDialogService DialogService
+@inject IEmployeeService EmployeeService
+@inject ISnackbar Snackbar
+
+<MudDialog Style="height: auto">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@(IsEditMode ? Icons.Material.Filled.Edit : Icons.Material.Filled.PersonAdd)"
+                     Class="mr-2" Style="vertical-align:middle" />
+            @(IsEditMode
+                ? Lang.Text("Edit Employee", "कर्मचारी सुधार करें")
+                : Lang.Text("Add Employee", "कर्मचारी जोड़े"))
+        </MudText>
+    </TitleContent>
+
+    <DialogContent>
+        @if (_loadingBlocks)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-2" />
+        }
+        <EditForm Model="@EmpModel" OnValidSubmit="ShowConfirmationAsync" id="emp-dialog-form" FormName="emp-entry-form">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="4">
+                    <MudSelect T="string"
+                               Label="@Lang.Text("District/Office","जिला/कार्यालय")"
+                               Placeholder="@Lang.Text("--Select District/Office--","--जिला/कार्यालय चुने--")"
+                               Value="@EmpModel.DistrictId"
+                               ValueChanged="@OnDistrictChanged"
+                               Variant="Variant.Outlined"
+                               FullWidth="true">
+                        @foreach (var district in Districts)
+                        {
+                            <MudSelectItem Value="@district.DistrictId">
+                                @(Lang.IsHindi ? district.DistrictNameHindi : district.DistrictName)
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.DistrictId)" />
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudSelect T="string"
+                               Label="@Lang.Text("Block","विकासखंड")"
+                               Placeholder="@Lang.Text("--Select Block--","--विकासखंड चुने--")"
+                               @bind-Value="EmpModel.BlockCode"
+                               Variant="Variant.Outlined"
+                               FullWidth="true">
+                        @foreach (var block in Blocks)
+                        {
+                            <MudSelectItem Value="@block.BlockCode">
+                                @(Lang.IsHindi ? block.BlockNameHin : block.BlockNameEng)
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.BlockCode)" />
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudSelect T="string"
+                               Label="@Lang.Text("Post","पद")"
+                               Placeholder="@Lang.Text("--Select Post--","--पद चुने--")"
+                               @bind-Value="EmpModel.PostCode"
+                               Variant="Variant.Outlined"
+                               FullWidth="true"
+                               ToStringFunc="@(val => Posts.FirstOrDefault(d => d.PostCode == val) is { } d
+                                                                                   ? (Lang.IsHindi ? d.PostNameHin : d.PostNameEng)
+                                                                                   : string.Empty)">
+                        @foreach (var post in Posts)
+                        {
+                            <MudSelectItem Value="@post.PostCode">
+                                @(Lang.IsHindi ? post.PostNameHin : post.PostNameEng)
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.PostCode)" />
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudTextField Label="@Lang.Text("Employee Name", "कर्मचारी का नाम")"
+                                  @bind-Value="EmpModel.EmployeeName"
+                                  Variant="Variant.Outlined"
+                                  FullWidth="true" />
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.EmployeeName)" />
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudTextField Label="@Lang.Text("Employee Father's/Husband Name", "कर्मचारी के पिता/पति का नाम")"
+                                  @bind-Value="EmpModel.EmployeeFatherName"
+                                  Variant="Variant.Outlined"
+                                  FullWidth="true" />
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.EmployeeFatherName)" />
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudTextField Label="@Lang.Text("Employee Mobile Number", "कर्मचारी का मोबाइल नंबर")"
+                                  @bind-Value="EmpModel.EmployeeMobileNumber"
+                                  MaxLength="10"
+                                  Variant="Variant.Outlined"
+                                  FullWidth="true" />
+                    <MudText Color="Color.Error" Typo="Typo.caption">
+                        <ValidationMessage For="@(() => EmpModel.EmployeeMobileNumber)" />
+                    </MudText>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudNumericField T="int"
+                                     Label="@Lang.Text("Casual Leave Already Taken", "पहले ली गई आकस्मिक अवकाश")"
+                                     @bind-Value="EmpModel.CasualLeaveTakenTotal"
+                                     Min="0" Max="25"
+                                     Variant="Variant.Outlined"
+                                     FullWidth="true" />
+                    <MudText Typo="Typo.caption" HtmlTag="b" Color="Color.Secondary">@Lang.Text("Total Casual Leave - This Month Casual Leave taken before system entry", "सिस्टम में दर्ज होने से पहले लिए गये आकस्मिक अवकाश - इस माह में लिए गये आकस्मिक अवकाश")</MudText>
+                    <MudDivider />
+                    <MudText Typo="Typo.body2" HtmlTag="b" Color="Color.Primary">eg. 3-1 = 2</MudText>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudNumericField T="int"
+                                     Label="@Lang.Text("Optional Leave Already Taken", "पहले ली गई ऐच्छिक अवकाश")"
+                                     @bind-Value="EmpModel.OptionalLeaveTakenTotal"
+                                     Min="0" Max="25"
+                                     Variant="Variant.Outlined"
+                                     FullWidth="true" />
+                    <MudText Typo="Typo.caption" HtmlTag="b" Color="Color.Secondary">@Lang.Text("Total Optional Leave - This Month Optional Leave taken before system entry", "सिस्टम में दर्ज होने से पहले लिए गये ऐच्छिक अवकाश - इस माह में लिए गये आकस्मिक अवकाश")</MudText>
+                    <MudDivider />
+                    <MudText Typo="Typo.body2" HtmlTag="b" Color="Color.Primary">eg. 3-1 = 2</MudText>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!IsEditMode)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="ClearForm">
+                @Lang.Text("Clear", "मिटाए")
+            </MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="Cancel">
+            @Lang.Text("Cancel", "रद्द करें")
+        </MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" form="emp-dialog-form">
+            @(IsEditMode ? Lang.Text("Update", "अपडेट करें") : Lang.Text("Save", "सुरक्षित करें"))
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public EmployeeModel? Employee { get; set; }
+    [Parameter] public List<DistrictsDto> Districts { get; set; } = [];
+    [Parameter] public List<PostsDto> Posts { get; set; } = [];
+
+    private bool IsEditMode => Employee is not null;
+
+    private EmployeeModel EmpModel = new();
+    private List<BlocksDto> Blocks = [];
+    private bool _loadingBlocks = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Employee is not null)
+        {
+            EmpModel = new EmployeeModel
+            {
+                EmployeeId = Employee.EmployeeId,
+                DistrictId = Employee.DistrictId,
+                BlockCode = Employee.BlockCode,
+                PostCode = Employee.PostCode,
+                EmployeeName = Employee.EmployeeName,
+                EmployeeFatherName = Employee.EmployeeFatherName,
+                EmployeeMobileNumber = Employee.EmployeeMobileNumber,
+                CasualLeaveTakenTotal = Employee.CasualLeaveTakenTotal,
+                OptionalLeaveTakenTotal = Employee.OptionalLeaveTakenTotal
+            };
+
+            if (EmpModel.DistrictId is string id)
+            {
+                _loadingBlocks = true;
+                var result = await BlockService.GetBlocksAsync(id);
+                if (result.IsSuccess) Blocks = result.Value!;
+                else Snackbar.Add(result.Error!, Severity.Error);
+                _loadingBlocks = false;
+            }
+        }
+    }
+
+    private async Task OnDistrictChanged(string districtId)
+    {
+        EmpModel.DistrictId = districtId;
+        EmpModel.BlockCode = null!;
+        Blocks.Clear();
+
+        if (districtId is string id)
+        {
+            _loadingBlocks = true;
+            StateHasChanged();
+
+            var result = await BlockService.GetBlocksAsync(id);
+            if (result.IsSuccess) Blocks = result.Value!;
+            else Snackbar.Add(result.Error!, Severity.Error);
+
+            _loadingBlocks = false;
+        }
+
+        StateHasChanged();
+    }
+
+    private void ClearForm()
+    {
+        EmpModel = new EmployeeModel();
+        Blocks.Clear();
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private async Task ShowConfirmationAsync()
+    {
+        var confirmText = IsEditMode
+            ? Lang.Text("Are you sure you want to update this employee?", "क्या आप इस कर्मचारी को अपडेट करना चाहते हैं?")
+            : Lang.Text("Are you sure you want to save this employee?", "क्या आप इस कर्मचारी को सुरक्षित करना चाहते हैं?");
+
+        var yesText = IsEditMode ? Lang.Text("Update", "अपडेट करें") : Lang.Text("Save", "सुरक्षित करें");
+
+        bool? confirmed = await DialogService.ShowMessageBoxAsync(
+            Lang.Text("Confirmation", "पुष्टीकरण"),
+            confirmText,
+            yesText: yesText,
+            cancelText: Lang.Text("Cancel", "रद्द करें"));
+
+        if (confirmed != true) return;
+
+        try
+        {
+            var result = await EmployeeService.SaveAsync(EmpModel);
+
+            if (result.IsSuccess)
+            {
+                var msg = IsEditMode
+                    ? Lang.Text("Successfully Updated!", "सफलतापूर्वक अपडेट किया गया।")
+                    : Lang.Text("Successfully Saved!", "सफलतापूर्वक सुरक्षित किया गया।");
+
+                Snackbar.Add(msg, Severity.Success);
+                MudDialog.Close(DialogResult.Ok(true));
+            }
+            else
+            {
+                Snackbar.Add(result.Error!, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DialogService.ShowMessageBoxAsync(Lang.Text("Error", "त्रुटि"), ex.Message, yesText: Lang.Text("OK", "ठीक है"));
+        }
+    }
+}
