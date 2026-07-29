@@ -1,14 +1,16 @@
 ﻿@page "/admin/dashboard"
 @using HortiAms.Shared.Models.Attendance
-@using HortiAms.Shared.Interfaces.Dashboard
-@using HortiAms.Shared.Interfaces.Districts
 @using HortiAms.Shared.Dtos.Districts
 @using HortiAms.Client.Services.Auth
-@inject IDistrictsService DistrictsService
-@inject IAttendanceSummaryService AttendanceSummaryService
+@using HortiAms.Client.Services.Districts
+@using HortiAms.Client.Services.Dashboard
+@inject DistrictsApiService DistrictsService
+@inject AttendanceSummaryApiService AttendanceSummaryService
 @inject IUserContextService UserContextService
 @inject ISnackbar Snackbar
 @attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@Lang.Text("Admin Dashboard", "एडमिन डैशबोर्ड")</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-4">@Lang.Text("Admin Dashboard", "एडमिन डैशबोर्ड")</MudText>
 
@@ -54,7 +56,7 @@
 }
 else if (GroupedSummaries.Any())
 {
-    <MudTable Items="@FlatRows" Hover Bordered Elevation="2" FixedHeader="true" Breakpoint="Breakpoint.None" Outlined>
+    <MudTable Items="@FlatRows" Hover Bordered Elevation="2" FixedHeader="true" Outlined>
         <HeaderContent>
             <MudTh Style="text-align:center">@Lang.Text("S.No", "क्र.")</MudTh>
             <MudTh>@Lang.Text("Officer/Employee", "अधिकारी/कर्मचारी का नाम")</MudTh>

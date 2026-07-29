@@ -1,5 +1,5 @@
 ﻿using HortiAms.Shared.Dtos.Posts;
-using HortiAms.Shared.Interfaces.Posts;
+using HortiAms.Api.Services.Posts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,20 +7,13 @@ namespace HortiAms.Api.Controllers.Posts
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PostsController : ControllerBase
+    public class PostsController(IPostsService postService) : ControllerBase
     {
-        private readonly IPostsService _postService;
-
-        public PostsController(IPostsService postService)
-        {
-            _postService = postService;
-        }
-
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetPosts()
         {
-            var result = await _postService.GetPostsAsync();
+            var result = await postService.GetPostsAsync();
             if (!result.IsSuccess) return Problem(detail: result.Error, statusCode: 500);
             return Ok(result.Value);
         }
@@ -29,7 +22,7 @@ namespace HortiAms.Api.Controllers.Posts
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetByCode(string postCode)
         {
-            var result = await _postService.GetByCodeAsync(postCode);
+            var result = await postService.GetByCodeAsync(postCode);
             return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
         }
 
@@ -37,7 +30,7 @@ namespace HortiAms.Api.Controllers.Posts
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(PostsDto post)
         {
-            var result = await _postService.AddAsync(post);
+            var result = await postService.AddAsync(post);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -45,7 +38,7 @@ namespace HortiAms.Api.Controllers.Posts
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(PostsDto post)
         {
-            var result = await _postService.UpdateAsync(post);
+            var result = await postService.UpdateAsync(post);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -53,7 +46,7 @@ namespace HortiAms.Api.Controllers.Posts
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(string postCode)
         {
-            var result = await _postService.DeleteAsync(postCode);
+            var result = await postService.DeleteAsync(postCode);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
     }

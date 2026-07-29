@@ -5,17 +5,21 @@ using HortiAms.Shared.Enums.Auth;
 
 namespace HortiAms.Api.Services.Auth
 {
-    public class PasswordService : IPasswordService
+    internal interface IPasswordService
     {
-        private readonly DapperContext _db;
-        public PasswordService(DapperContext db) => _db = db;
+        Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword);
+        Task<PasswordUpdateResult> AdminResetPasswordAsync(string userId, string newPassword);
+        Task<List<AccountDto>> GetDistrictAccountsAsync();
+    }
 
+    public class PasswordService(DapperContext db) : IPasswordService
+    {
         public async Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword)
         {
             const string fetchSql = "SELECT password FROM mas_attendance_accounts WHERE userid = @UserId";
             const string updateSql = "UPDATE mas_attendance_accounts SET password = @NewPassword WHERE userid = @UserId";
 
-            using var connection = _db.CreateConnection_HorticultureAMSConn();
+            using var connection = db.CreateConnection_HorticultureAMSConn();
             var storedHash = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId });
             if (storedHash is null) return PasswordUpdateResult.UserNotFound;
 
@@ -32,7 +36,7 @@ namespace HortiAms.Api.Services.Auth
             const string existsSql = "SELECT userid FROM mas_attendance_accounts WHERE userid = @UserId";
             const string updateSql = "UPDATE mas_attendance_accounts SET password = @NewPassword WHERE userid = @UserId";
 
-            using var connection = _db.CreateConnection_HorticultureAMSConn();
+            using var connection = db.CreateConnection_HorticultureAMSConn();
             var exists = await connection.QuerySingleOrDefaultAsync<string>(existsSql, new { UserId = userId });
             if (exists is null) return PasswordUpdateResult.UserNotFound;
 
@@ -49,7 +53,7 @@ namespace HortiAms.Api.Services.Auth
             WHERE userid <> 'admin'
             ORDER BY userid DESC
             """;
-            using var connection = _db.CreateConnection_HorticultureAMSConn();
+            using var connection = db.CreateConnection_HorticultureAMSConn();
             var result = await connection.QueryAsync<AccountDto>(sql);
             return result.ToList();
         }

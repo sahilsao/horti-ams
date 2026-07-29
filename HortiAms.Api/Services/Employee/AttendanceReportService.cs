@@ -1,21 +1,23 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Shared.Interfaces.Employee;
+using HortiAms.Api.Services.Employee;
 using HortiAms.Shared.Models.Employee;
 
 namespace HortiAms.Api.Services.Employee
 {
-    public class AttendanceReportService : IAttendanceReportService
+    public interface IAttendanceReportService
     {
-        private readonly DapperContext _db;
-        public AttendanceReportService(DapperContext db) => _db = db;
-
+        Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year);
+        Task<Result<long>> SaveAsync(AttendanceReportModel report);
+    }
+    public class AttendanceReportService(DapperContext db) : IAttendanceReportService
+    {
         public async Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year)
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 const string sql = """
                 SELECT ReportId, DistrictId, AttendanceMonth, AttendanceYear,
                        FilePath, FileName, UploadedOn, UploadedBy
@@ -42,7 +44,7 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 const string checkSql = """
                 SELECT ReportId FROM employee_attendance_reports
                 WHERE DistrictId = @DistrictId AND AttendanceMonth = @AttendanceMonth AND AttendanceYear = @AttendanceYear

@@ -1,29 +1,20 @@
 ﻿using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Auth;
-using HortiAms.Shared.Interfaces.Auth;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Components.Authorization;
 using HortiAms.Shared.Enums.Auth;
 
-
 namespace HortiAms.Client.Services.Auth
 {
-    public class AuthApiService : IAuthService
+    public class AuthApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
     {
-        private readonly HttpClient _http;
-        private readonly TokenAuthenticationStateProvider _authStateProvider;
-
-        public AuthApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
-        {
-            _http = http;
-            _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
-        }
+        private readonly TokenAuthenticationStateProvider _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
 
         public async Task<Result<LoginResponseDto>> LoginAsync(string username, string password)
         {
             try
             {
-                var response = await _http.PostAsJsonAsync("api/auth/login", new LoginRequestDto(username, password));
+                var response = await http.PostAsJsonAsync("api/auth/login", new LoginRequestDto(username, password));
                 if (!response.IsSuccessStatusCode)
                 {
                     var error = await response.Content.ReadAsStringAsync();
@@ -33,7 +24,7 @@ namespace HortiAms.Client.Services.Auth
                 var data = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
                 if (data is null) return Result<LoginResponseDto>.Failure("Empty response from server.");
 
-                await _authStateProvider.MarkUserAsAuthenticated(data.Token);
+                await _authStateProvider.MarkUserAsAuthenticated(data.AccessToken, data.RefreshToken);
                 return Result<LoginResponseDto>.Success(data);
             }
             catch (Exception ex)
@@ -42,11 +33,34 @@ namespace HortiAms.Client.Services.Auth
             }
         }
 
+        public async Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken)
+        {
+            try
+            {
+                var response = await http.PostAsJsonAsync("api/auth/refresh", new RefreshTokenRequestDto(refreshToken));
+                if (!response.IsSuccessStatusCode)
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    return Result<LoginResponseDto>.Failure(string.IsNullOrWhiteSpace(error) ? "Session expired." : error);
+                }
+
+                var data = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
+                if (data is null) return Result<LoginResponseDto>.Failure("Empty response from server.");
+
+                await _authStateProvider.UpdateTokensAsync(data.AccessToken, data.RefreshToken);
+                return Result<LoginResponseDto>.Success(data);
+            }
+            catch (Exception ex)
+            {
+                return Result<LoginResponseDto>.Failure($"Refresh failed: {ex.Message}");
+            }
+        }
+
         public async Task<Result<PasswordUpdateResult>> ChangePasswordAsync(string currentPassword, string newPassword)
         {
             try
             {
-                var response = await _http.PostAsJsonAsync("api/auth/change-password", new ChangePasswordDto(currentPassword, newPassword));
+                var response = await http.PostAsJsonAsync("api/auth/change-password", new ChangePasswordDto(currentPassword, newPassword));
                 if (!response.IsSuccessStatusCode)
                     return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
 
@@ -63,7 +77,7 @@ namespace HortiAms.Client.Services.Auth
         {
             try
             {
-                var response = await _http.PostAsJsonAsync("api/auth/admin-reset-password", new AdminResetPasswordDto(userId, newPassword));
+                var response = await http.PostAsJsonAsync("api/auth/admin-reset-password", new AdminResetPasswordDto(userId, newPassword));
                 if (!response.IsSuccessStatusCode)
                     return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
 
@@ -80,8 +94,8 @@ namespace HortiAms.Client.Services.Auth
         {
             try
             {
-                var data = await _http.GetFromJsonAsync<List<AccountDto>>("api/auth/district-accounts");
-                return Result<List<AccountDto>>.Success(data ?? new List<AccountDto>());
+                var data = await http.GetFromJsonAsync<List<AccountDto>>("api/auth/district-accounts");
+                return Result<List<AccountDto>>.Success(data ?? []);
             }
             catch (Exception ex)
             {
@@ -89,6 +103,19 @@ namespace HortiAms.Client.Services.Auth
             }
         }
 
-        public async Task LogoutAsync() => await _authStateProvider.MarkUserAsLoggedOut();
+        public async Task LogoutAsync(string? refreshToken = null)
+        {
+            var token = refreshToken ?? await _authStateProvider.GetRefreshTokenAsync();
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                try
+                {
+                    await http.PostAsJsonAsync("api/auth/logout", new RefreshTokenRequestDto(token));
+                }
+                catch { }
+            }
+
+            await _authStateProvider.MarkUserAsLoggedOut();
+        }
     }
 }

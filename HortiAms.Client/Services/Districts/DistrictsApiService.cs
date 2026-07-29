@@ -1,25 +1,17 @@
 ﻿using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Districts;
-using HortiAms.Shared.Interfaces.Districts;
 using System.Net.Http.Json;
 
 namespace HortiAms.Client.Services.Districts
 {
-    public class DistrictsApiService : IDistrictsService
+    public class DistrictsApiService(HttpClient http)
     {
-        private readonly HttpClient _http;
-
-        public DistrictsApiService(HttpClient http)
-        {
-            _http = http;
-        }
-
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {
             try
             {
-                var data = await _http.GetFromJsonAsync<List<DistrictsDto>>("api/districts");
-                return Result<List<DistrictsDto>>.Success(data ?? new List<DistrictsDto>());
+                var data = await http.GetFromJsonAsync<List<DistrictsDto>>("api/districts");
+                return Result<List<DistrictsDto>>.Success(data ?? []);
             }
             catch (Exception ex)
             {

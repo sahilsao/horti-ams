@@ -1,21 +1,24 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Shared.Interfaces.Dashboard;
+using HortiAms.Api.Services.Dashboard;
 using HortiAms.Shared.Models.Attendance;
 
 namespace HortiAms.Api.Services.Dashboard
 {
-    public class AttendanceSummaryService : IAttendanceSummaryService
+    public interface IAttendanceSummaryService
     {
-        private readonly DapperContext _db;
-        public AttendanceSummaryService(DapperContext db) => _db = db;
+        Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year);
+        Task<Result<Dictionary<string, List<AttendanceModel>>>> GetEmployeeWiseSummaryForAllDistrictsAsync(int month, int year);
+    }
 
+    public class AttendanceSummaryService(DapperContext db) : IAttendanceSummaryService
+    {
         public async Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year)
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 const string sql = """
                 SELECT
                     a.EmployeeCode,
@@ -58,7 +61,7 @@ namespace HortiAms.Api.Services.Dashboard
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 const string sql = """
                 SELECT
                     e.DistrictId                           AS DistrictId,

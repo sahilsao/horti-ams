@@ -2,23 +2,22 @@
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Blocks;
-using HortiAms.Shared.Interfaces.Blocks;
 
 namespace HortiAms.Api.Services.Blocks
 {
-    public class BlocksService : IBlocksService
+    public interface IBlocksService
     {
-        private readonly DapperContext _db;
-        public BlocksService(DapperContext db)
-        {
-            _db = db;
-        }
+        /// <summary>Returns all blocks for a given district, ordered by name.</summary>
+        Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId);
+    }
 
+    public class BlocksService(DapperContext db) : IBlocksService
+    {
         public async Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId)
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
 
                 const string sql = """
                 SELECT

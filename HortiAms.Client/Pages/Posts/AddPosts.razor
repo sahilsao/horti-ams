@@ -1,7 +1,7 @@
 ﻿@page "/admin/add-posts"
 @using HortiAms.Shared.Dtos.Posts
-@using HortiAms.Shared.Interfaces.Posts
-@inject IPostsService PostsService
+@using HortiAms.Client.Services.Posts
+@inject PostsApiService PostsService
 @inject ISnackbar Snackbar
 @attribute [Authorize(Roles = "Admin")]
 

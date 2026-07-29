@@ -1,13 +1,13 @@
 ﻿@page "/admin/employees-management"
-@using HortiAms.Shared.Interfaces.Districts
 @using HortiAms.Shared.Dtos.Districts
-@using HortiAms.Shared.Interfaces.Posts
 @using HortiAms.Shared.Dtos.Posts
-@using HortiAms.Shared.Interfaces.Employee
 @using HortiAms.Shared.Models.Employee
-@inject IDistrictsService DistrictsService
-@inject IPostsService PostsService
-@inject IEmployeeService EmployeeService
+@using HortiAms.Client.Services.Districts
+@using HortiAms.Client.Services.Posts
+@using HortiAms.Client.Services.Employee
+@inject DistrictsApiService DistrictsService
+@inject PostsApiService PostsService
+@inject EmployeeApiService EmployeeService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @attribute [Authorize(Roles = "Admin")]
@@ -20,16 +20,11 @@
           Dense
           Hover
           Bordered
-          Breakpoint="Breakpoint.None"
           Loading="@_loading"
           LoadingProgressColor="Color.Primary"
           Filter="new Func<EmployeeModel, bool>(FilterEmployees)">
 
     <ToolBarContent>
-        <MudText Typo="Typo.h6">
-            @Lang.Text("Employee List", "कर्मचारी सूची")
-        </MudText>
-        <MudSpacer />
         <MudSelect T="string"
                    Value="@_selectedDistrictId"
                    ValueChanged="@OnDistrictFilterChanged"
@@ -89,8 +84,8 @@
 
     <RowTemplate>
         <MudTd>@context.EmployeeId</MudTd>
-        <MudTd>@context.EmployeeCode</MudTd>
-        <MudTd>@context.EmployeeName</MudTd>
+        <MudTd DataLabel="@Lang.Text("Officer/Employee Code", "अधिकारी/कर्मचारी कोड")">@context.EmployeeCode</MudTd>
+        <MudTd DataLabel="@Lang.Text("Officer/Employee Name", "अधिकारी/कर्मचारी का नाम")">@context.EmployeeName</MudTd>
         <MudTd DataLabel="@Lang.Text("District", "जिला")">
             @(Lang.IsHindi ? context.DistrictNameHindi : context.DistrictName)
         </MudTd>
@@ -100,10 +95,10 @@
         <MudTd DataLabel="@Lang.Text("Post", "पद")">
             @(Lang.IsHindi ? context.PostNameHin : context.PostNameEng)
         </MudTd>
-        <MudTd>@context.EmployeeFatherName</MudTd>
-        <MudTd>@context.EmployeeMobileNumber</MudTd>
-        <MudTd>@context.CasualLeaveTakenTotal</MudTd>
-        <MudTd>@context.OptionalLeaveTakenTotal</MudTd>
+        <MudTd DataLabel="@Lang.Text("Father's Name", "पिता का नाम")">@context.EmployeeFatherName</MudTd>
+        <MudTd DataLabel="@Lang.Text("Mobile Number", "मोबाइल नंबर")">@context.EmployeeMobileNumber</MudTd>
+        <MudTd DataLabel="@Lang.Text("Total Casual Leave Taken Till Date", "अब तक लिए गये आकस्मिक अवकाश")">@context.CasualLeaveTakenTotal</MudTd>
+        <MudTd DataLabel="@Lang.Text("Total Optional Leave Taken Till Date", "अब तक लिए गये ऐच्छिक अवकाश")">@context.OptionalLeaveTakenTotal</MudTd>
         <MudTd>
             <MudStack Row="true" Spacing="1">
                 <MudTooltip Text="@Lang.Text("Edit", "सुधारें")">

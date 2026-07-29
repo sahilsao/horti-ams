@@ -1,17 +1,18 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Models.Auth;
 
 namespace HortiAms.Api.Services.Auth
 {
-    internal class LoginService : ILoginService
+    internal interface ILoginService
     {
-        private readonly DapperContext _db;
-        public LoginService(DapperContext db) => _db = db;
+        Task<LoginRecord?> VerifyAsync(string userId, string password);
+        Task<LoginRecord?> GetByIdAsync(string userId);
+    }
 
-        public async Task<LoginRecord?> VerifyAsync(string userId, string password)
-        {
-            using var connection = _db.CreateConnection_HorticultureAMSConn();
-            const string sql = """
+    internal class LoginService(DapperContext db) : ILoginService
+    {
+        private const string SelectUserSql = """
             SELECT
                 maa.userid AS UserId,
                 maa.password AS Password,
@@ -24,10 +25,17 @@ namespace HortiAms.Api.Services.Auth
             WHERE maa.userid = @userid
             """;
 
-            var record = await connection.QueryFirstOrDefaultAsync<LoginRecord>(sql, new { userid = userId });
+        public async Task<LoginRecord?> VerifyAsync(string userId, string password)
+        {
+            var record = await GetByIdAsync(userId);
             if (record is null) return null;
-
             return BCrypt.Net.BCrypt.Verify(password, record.Password) ? record : null;
+        }
+
+        public async Task<LoginRecord?> GetByIdAsync(string userId)
+        {
+            using var connection = db.CreateConnection_HorticultureAMSConn();
+            return await connection.QueryFirstOrDefaultAsync<LoginRecord>(SelectUserSql, new { userid = userId });
         }
     }
 }

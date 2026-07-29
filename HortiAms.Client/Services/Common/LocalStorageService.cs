@@ -5,16 +5,13 @@ namespace HortiAms.Client.Services.Common
 {
     public record StorageResult<T>(bool Success, T? Value);
 
-    public class LocalStorageService
+    public class LocalStorageService(IJSRuntime js)
     {
-        private readonly IJSRuntime _js;
-        public LocalStorageService(IJSRuntime js) => _js = js;
-
         public async Task<StorageResult<T>> GetAsync<T>(string key)
         {
             try
             {
-                var json = await _js.InvokeAsync<string?>("localStorage.getItem", key);
+                var json = await js.InvokeAsync<string?>("localStorage.getItem", key);
                 if (string.IsNullOrEmpty(json))
                     return new StorageResult<T>(false, default);
 
@@ -30,7 +27,7 @@ namespace HortiAms.Client.Services.Common
         public async Task SetAsync<T>(string key, T value)
         {
             var json = JsonSerializer.Serialize(value);
-            await _js.InvokeVoidAsync("localStorage.setItem", key, json);
+            await js.InvokeVoidAsync("localStorage.setItem", key, json);
         }
     }
 }

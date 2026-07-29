@@ -1,14 +1,14 @@
 ﻿@page "/district/employee-attendance-entry-form"
 @using HortiAms.Shared.Models.Attendance
-@using HortiAms.Shared.Interfaces.Employee
 @using HortiAms.Client.Services.Auth
+@using HortiAms.Client.Services.Employee
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Components.Forms
 @using System.Net.Http.Headers
 @inject IUserContextService UserContextService
-@inject IEmployeeService EmployeeService
-@inject IAttendanceService AttendanceService
-@inject IAttendanceReportService AttendanceReportService
+@inject EmployeeApiService EmployeeService
+@inject AttendanceApiService AttendanceService
+@inject AttendanceReportApiService AttendanceReportService
 @inject HttpClient Http
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -20,7 +20,7 @@
 <MudText Typo="Typo.h5" Class="mb-4">@Lang.Text("Employee Attendance Entry Form", "कर्मचारी उपस्थिति प्रविष्टि फ़ॉर्म")</MudText>
 
 <MudPaper Class="pa-3 mb-4" Outlined>
-    <MudGrid Spacing="2" AlignItems="AlignItems.Center">
+    <MudGrid Spacing="2">
         <MudItem xs="6" sm="3">
             <MudSelect T="int" Label="@Lang.Text("Month", "माह")" @bind-Value="AttendanceMonthValue"
                        Variant="Variant.Outlined" FullWidth>
@@ -40,7 +40,6 @@
                 <MudSelectItem Value="DateTime.Now.Year">@DateTime.Now.Year</MudSelectItem>
             </MudSelect>
         </MudItem>
-
         <MudItem xs="12" sm="6" Class="d-flex justify-end align-center">
             @if (_loading)
             {
@@ -51,7 +50,7 @@
     </MudGrid>
 </MudPaper>
 
-<MudTable Items="Rows" Hover Bordered Elevation="2" Breakpoint="Breakpoint.None" Outlined Loading="_loading">
+<MudTable Items="Rows" Hover Bordered Elevation="2" Breakpoint="Breakpoint.Sm" Outlined Loading="_loading">
     <HeaderContent>
         <MudTh Style="text-align:center">@Lang.Text("S.No", "क्र.")</MudTh>
         <MudTh>@Lang.Text("Officer/Employee", "अधिकारी/कर्मचारी का नाम")</MudTh>

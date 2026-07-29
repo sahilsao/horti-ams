@@ -1,6 +1,5 @@
 ﻿using ClosedXML.Excel;
 using HortiAms.Api.Services.Dashboard;
-using HortiAms.Shared.Interfaces.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Drawing;
@@ -11,18 +10,15 @@ namespace HortiAms.Api.Controllers.Dashboard
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin,District")]
-    public class DashboardController : ControllerBase
+    public class DashboardController(IAttendanceSummaryService summaryService) : ControllerBase
     {
-        private readonly IAttendanceSummaryService _summaryService;
-        public DashboardController(IAttendanceSummaryService summaryService) => _summaryService = summaryService;
-
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary([FromQuery] string? districtId, [FromQuery] int month, [FromQuery] int year)
         {
             var effectiveDistrictId = ResolveDistrictId(districtId, out var error);
             if (error is not null) return error;
 
-            var result = await _summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
+            var result = await summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -30,7 +26,7 @@ namespace HortiAms.Api.Controllers.Dashboard
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllDistrictsSummary([FromQuery] int month, [FromQuery] int year)
         {
-            var result = await _summaryService.GetEmployeeWiseSummaryForAllDistrictsAsync(month, year);
+            var result = await summaryService.GetEmployeeWiseSummaryForAllDistrictsAsync(month, year);
             if (!result.IsSuccess)
                 return Problem(detail: result.Error, statusCode: 500);
             return Ok(result.Value);
@@ -38,13 +34,18 @@ namespace HortiAms.Api.Controllers.Dashboard
 
         [HttpGet("summary/export")]
         public async Task<IActionResult> ExportSummary(
-            [FromQuery] string? districtId, [FromQuery] int month, [FromQuery] int year,
-            [FromQuery] bool isHindi = false, [FromQuery] string districtLabel = "")
+            [FromQuery] string? districtId,
+            [FromQuery] int month,
+            [FromQuery] int year,
+            [FromQuery] bool isHindi = false,
+            [FromQuery] string districtLabel = "")
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(districtLabel);
+
             var effectiveDistrictId = ResolveDistrictId(districtId, out var error);
             if (error is not null) return error;
 
-            var result = await _summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
+            var result = await summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
             if (!result.IsSuccess)
                 return Problem(detail: result.Error, statusCode: 500);
 
@@ -55,14 +56,14 @@ namespace HortiAms.Api.Controllers.Dashboard
             var ws = workbook.Worksheets.Add(wsName.Length > 31 ? wsName[..31] : wsName);
 
             string[] headers = isHindi
-                ? new[] { "क्र.", "अधिकारी/कर्मचारी का नाम", "कर्मचारी कोड", "पदनाम", "माह में कुल दिवस",
+                ? [ "क्र.", "अधिकारी/कर्मचारी का नाम", "कर्मचारी कोड", "पदनाम", "माह में कुल दिवस",
                           "माह में कुल उपस्थित दिवस", "माह में कुल अनुपस्थित दिवस", "माह में लिए गये आकस्मिक अवकाश",
                           "अब तक लिए गये आकस्मिक अवकाश", "आकस्मिक अवकाश शेष", "माह में लिए गये ऐच्छिक अवकाश",
-                          "ऐच्छिक अवकाश शेष", "कुल वेतन देय दिवस" }
-                : new[] { "S.No", "Officer/Employee", "Employee Code", "Post", "Total Days In This Month",
+                          "ऐच्छिक अवकाश शेष", "कुल वेतन देय दिवस" ]
+                : [ "S.No", "Officer/Employee", "Employee Code", "Post", "Total Days In This Month",
                           "Present Days In This Month", "Absent Days In This Month", "Casual Leave Days In This Month",
                           "Total Casual Leave Taken Till Date", "Casual Leave Remaining", "Optional Leave In This Month",
-                          "Optional Leave Remaining", "Total Paid Days" };
+                          "Optional Leave Remaining", "Total Paid Days" ];
 
             for (int i = 0; i < headers.Length; i++)
             {

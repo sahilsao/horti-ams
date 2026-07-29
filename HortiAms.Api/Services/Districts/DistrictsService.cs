@@ -2,23 +2,22 @@
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Districts;
-using HortiAms.Shared.Interfaces.Districts;
 
 namespace HortiAms.Api.Services.Districts
 {
-    public class DistrictsService : IDistrictsService
+    public interface IDistrictsService
     {
-        private readonly DapperContext _db;
-        public DistrictsService(DapperContext db)
-        {
-            _db = db;
-        }
+        /// <summary>Returns all districts</summary>
+        Task<Result<List<DistrictsDto>>> GetDistrictsAsync();
+    }
 
+    public class DistrictsService(DapperContext db) : IDistrictsService
+    {
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 const string sql = """
                 SELECT district_id as DistrictId, district_name_en as DistrictName, district_name_hi as DistrictNameHindi
                 FROM mas_district_office Where state_code = '22'

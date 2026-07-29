@@ -1,5 +1,5 @@
 ﻿using HortiAms.Api.Common;
-using HortiAms.Shared.Interfaces.Employee;
+using HortiAms.Api.Services.Employee;
 using HortiAms.Shared.Models.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -10,16 +10,13 @@ namespace HortiAms.Api.Controllers.Employee
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class EmployeeController : ControllerBase
+    public class EmployeeController(IEmployeeService employeeService) : ControllerBase
     {
-        private readonly IEmployeeService _employeeService;
-        public EmployeeController(IEmployeeService employeeService) => _employeeService = employeeService;
-
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAll()
         {
-            var result = await _employeeService.GetAllAsync();
+            var result = await employeeService.GetAllAsync();
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -27,7 +24,7 @@ namespace HortiAms.Api.Controllers.Employee
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetById(long employeeId)
         {
-            var result = await _employeeService.GetByIdAsync(employeeId);
+            var result = await employeeService.GetByIdAsync(employeeId);
             return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
         }
 
@@ -38,7 +35,7 @@ namespace HortiAms.Api.Controllers.Employee
             var resolved = DistrictScopeHelper.Resolve(User, districtId, out var error);
             if (error is not null) return MapError(error.Value);
 
-            var result = await _employeeService.GetByDistrictIdAsync(resolved!);
+            var result = await employeeService.GetByDistrictIdAsync(resolved!);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -46,7 +43,7 @@ namespace HortiAms.Api.Controllers.Employee
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Save(EmployeeModel model)
         {
-            var result = await _employeeService.SaveAsync(model);
+            var result = await employeeService.SaveAsync(model);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -54,7 +51,7 @@ namespace HortiAms.Api.Controllers.Employee
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(long employeeId)
         {
-            var result = await _employeeService.DeleteAsync(employeeId);
+            var result = await employeeService.DeleteAsync(employeeId);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 

@@ -2,14 +2,18 @@
 
 namespace HortiAms.Client.Services.Auth
 {
-    public class UserContextService : IUserContextService
+    public interface IUserContextService
     {
-        private readonly AuthenticationStateProvider _authStateProvider;
-        public UserContextService(AuthenticationStateProvider authStateProvider) => _authStateProvider = authStateProvider;
+        Task<CurrentUserInfo> GetCurrentUserAsync();
+    }
 
+    public record CurrentUserInfo(string UserId, string UsernameEn, string UsernameHi);
+
+    public class UserContextService(AuthenticationStateProvider authStateProvider) : IUserContextService
+    {
         public async Task<CurrentUserInfo> GetCurrentUserAsync()
         {
-            var authState = await _authStateProvider.GetAuthenticationStateAsync();
+            var authState = await authStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
 
             var userId = user.Identity?.Name ?? "";

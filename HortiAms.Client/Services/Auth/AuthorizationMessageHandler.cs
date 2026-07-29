@@ -2,15 +2,11 @@
 
 namespace HortiAms.Client.Services.Auth
 {
-    public class AuthorizationMessageHandler : DelegatingHandler
+    public class AuthorizationMessageHandler(TokenAuthenticationStateProvider authStateProvider) : DelegatingHandler
     {
-        private readonly TokenAuthenticationStateProvider _authStateProvider;
-        public AuthorizationMessageHandler(TokenAuthenticationStateProvider authStateProvider)
-            => _authStateProvider = authStateProvider;
-
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var token = await _authStateProvider.GetTokenAsync();
+            var token = await authStateProvider.GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 

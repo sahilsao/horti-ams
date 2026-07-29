@@ -1,69 +1,107 @@
 ﻿using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Auth;
 using HortiAms.Shared.Enums.Auth;
-using HortiAms.Shared.Interfaces.Auth;
 
 namespace HortiAms.Api.Services.Auth
 {
-    internal class AuthService : IAuthService
+    public interface IAuthService
     {
-        private readonly ILoginService _loginService;
-        private readonly IPasswordService _passwordService;
-        private readonly IJwtTokenService _jwtTokenService;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        Task<Result<LoginResponseDto>> LoginAsync(string username, string password);
+        Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken);
+        Task<Result<PasswordUpdateResult>> ChangePasswordAsync(string currentPassword, string newPassword);
+        Task<Result<PasswordUpdateResult>> AdminResetPasswordAsync(string userId, string newPassword);
+        Task<Result<List<AccountDto>>> GetDistrictAccountsAsync();
+        Task LogoutAsync(string? refreshToken = null);
+    }
 
-        public AuthService(
-            ILoginService loginService,
-            IPasswordService passwordService,
-            IJwtTokenService jwtTokenService,
-            IHttpContextAccessor httpContextAccessor)
-        {
-            _loginService = loginService;
-            _passwordService = passwordService;
-            _jwtTokenService = jwtTokenService;
-            _httpContextAccessor = httpContextAccessor;
-        }
+    internal class AuthService(
+        ILoginService loginService,
+        IPasswordService passwordService,
+        IJwtTokenService jwtTokenService,
+        IRefreshTokenService refreshTokenService,
+        IHttpContextAccessor httpContextAccessor) : IAuthService
+    {
+        private string? GetClientIp() =>
+            httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"]
+                .ToString().Split(',', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
+            ?? httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
         public async Task<Result<LoginResponseDto>> LoginAsync(string username, string password)
         {
-            var user = await _loginService.VerifyAsync(username, password);
+            var user = await loginService.VerifyAsync(username, password);
             if (user is null)
                 return Result<LoginResponseDto>.Failure("Invalid User ID or Password.");
 
-            var ip = _httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"]
-                        .ToString().Split(',', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
-                     ?? _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+            var ip = GetClientIp();
 
-            var (token, expires) = _jwtTokenService.GenerateToken(user, ip);
+            var (accessToken, accessExpires) = jwtTokenService.GenerateToken(user, ip);
+            var (refreshToken, refreshExpires) = jwtTokenService.GenerateRefreshToken();
+
+            await refreshTokenService.StoreAsync(user.UserId, refreshToken, refreshExpires, ip);
 
             return Result<LoginResponseDto>.Success(new LoginResponseDto(
-                token, expires, user.UserId,
+                accessToken, accessExpires,
+                refreshToken, refreshExpires,
+                user.UserId,
+                System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(user.Role.ToLower()),
+                user.UsernameEn, user.UsernameHi));
+        }
+
+        public async Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken)
+        {
+            var existing = await refreshTokenService.ValidateAsync(refreshToken);
+            if (existing is null)
+                return Result<LoginResponseDto>.Failure("Invalid or expired refresh token.");
+
+            var user = await loginService.GetByIdAsync(existing.UserId);
+            if (user is null)
+                return Result<LoginResponseDto>.Failure("User not found.");
+
+            var ip = GetClientIp();
+
+            var (accessToken, accessExpires) = jwtTokenService.GenerateToken(user, ip);
+            var (newRefreshToken, refreshExpires) = jwtTokenService.GenerateRefreshToken();
+
+            var newRecord = await refreshTokenService.StoreAsync(user.UserId, newRefreshToken, refreshExpires, ip);
+            await refreshTokenService.RevokeAsync(existing, replacedByHash: newRecord.TokenHash);
+
+            return Result<LoginResponseDto>.Success(new LoginResponseDto(
+                accessToken, accessExpires,
+                newRefreshToken, refreshExpires,
+                user.UserId,
                 System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(user.Role.ToLower()),
                 user.UsernameEn, user.UsernameHi));
         }
 
         public async Task<Result<PasswordUpdateResult>> ChangePasswordAsync(string currentPassword, string newPassword)
         {
-            var userId = _httpContextAccessor.HttpContext?.User.Identity?.Name;
+            var userId = httpContextAccessor.HttpContext?.User.Identity?.Name;
             if (string.IsNullOrEmpty(userId))
                 return Result<PasswordUpdateResult>.Failure("Not authenticated.");
 
-            var result = await _passwordService.UpdatePasswordAsync(userId, currentPassword, newPassword);
+            var result = await passwordService.UpdatePasswordAsync(userId, currentPassword, newPassword);
             return Result<PasswordUpdateResult>.Success(result);
         }
 
         public async Task<Result<PasswordUpdateResult>> AdminResetPasswordAsync(string userId, string newPassword)
         {
-            var result = await _passwordService.AdminResetPasswordAsync(userId, newPassword);
+            var result = await passwordService.AdminResetPasswordAsync(userId, newPassword);
             return Result<PasswordUpdateResult>.Success(result);
         }
 
         public async Task<Result<List<AccountDto>>> GetDistrictAccountsAsync()
         {
-            var result = await _passwordService.GetDistrictAccountsAsync();
+            var result = await passwordService.GetDistrictAccountsAsync();
             return Result<List<AccountDto>>.Success(result);
         }
 
-        public Task LogoutAsync() => Task.CompletedTask;
+        public async Task LogoutAsync(string? refreshToken = null)
+        {
+            if (string.IsNullOrEmpty(refreshToken)) return;
+
+            var existing = await refreshTokenService.ValidateAsync(refreshToken);
+            if (existing is not null)
+                await refreshTokenService.RevokeAsync(existing);
+        }
     }
 }

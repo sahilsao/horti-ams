@@ -1,12 +1,14 @@
 ﻿@page "/district/dashboard"
 @using HortiAms.Shared.Models.Attendance
-@using HortiAms.Shared.Interfaces.Dashboard
+@using HortiAms.Client.Services.Dashboard
 @using HortiAms.Client.Services.Auth
-@inject IAttendanceSummaryService AttendanceSummaryService
+@inject AttendanceSummaryApiService AttendanceSummaryService
 @inject IUserContextService UserContextService
 @inject HttpClient Http
 @inject IJSRuntime JS
 @attribute [Authorize(Roles = "District")]
+
+<PageTitle>@Lang.Text("District Dashboard", "जिला डैशबोर्ड")</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-4">@Lang.Text("District Dashboard", "जिला डैशबोर्ड")</MudText>
 
@@ -41,7 +43,7 @@
 }
 else if (Summaries.Any())
 {
-    <MudTable Items="Summaries" Hover Bordered Elevation="2" Breakpoint="Breakpoint.None" Outlined>
+    <MudTable Items="Summaries" Hover Bordered Elevation="2" Outlined>
         <HeaderContent>
             <MudTh Style="text-align:center">@Lang.Text("S.No", "क्र.")</MudTh>
             <MudTh>@Lang.Text("Officer/Employee", "अधिकारी/कर्मचारी का नाम")</MudTh>

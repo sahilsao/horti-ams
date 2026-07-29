@@ -1,4 +1,4 @@
-﻿namespace HortiAms.Api.Data.Contexts
+﻿namespace HortiAms.Api.Models.Auth
 {
     internal sealed class LoginRecord
     {

@@ -2,22 +2,20 @@
 using HortiAms.Api.Common;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Shared.Interfaces.Employee;
 using HortiAms.Shared.Models.Employee;
 
 namespace HortiAms.Api.Services.Employee
 {
-    public class EmployeeService : IEmployeeService
+    public interface IEmployeeService
     {
-        private readonly DapperContext _db;
-        private readonly IHttpContextAccessor _httpContextAccessor;
-
-        public EmployeeService(DapperContext db, IHttpContextAccessor httpContextAccessor)
-        {
-            _db = db;
-            _httpContextAccessor = httpContextAccessor;
-        }
-
+        Task<Result<int>> SaveAsync(EmployeeModel model);
+        Task<Result<List<EmployeeModel>>> GetAllAsync();
+        Task<Result<EmployeeModel>> GetByIdAsync(long employeeId);
+        Task<Result<List<EmployeeModel>>> GetByDistrictIdAsync(string districtId);
+        Task<Result<int>> DeleteAsync(long employeeId);
+    }
+    public class EmployeeService(DapperContext db, IHttpContextAccessor httpContextAccessor) : IEmployeeService
+    {
         private const string PostJoins = """
         LEFT JOIN mas_employeeposts emp ON e.PostCode = emp.postcode
         """;
@@ -55,10 +53,10 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                model.IPAddress = IpAddressHelper.GetClientIp(_httpContextAccessor.HttpContext);
-                var actor = _httpContextAccessor.HttpContext?.User.Identity?.Name ?? "Admin";
+                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor.HttpContext);
+                var actor = httpContextAccessor.HttpContext?.User.Identity?.Name ?? "Admin";
 
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
 
                 if (model.EmployeeId == 0)
                 {
@@ -141,7 +139,7 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -163,7 +161,7 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -186,7 +184,7 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -210,7 +208,7 @@ namespace HortiAms.Api.Services.Employee
         {
             try
             {
-                using var connection = _db.CreateConnection_HorticultureAMSConn();
+                using var connection = db.CreateConnection_HorticultureAMSConn();
                 connection.Open();
                 using var transaction = connection.BeginTransaction();
 

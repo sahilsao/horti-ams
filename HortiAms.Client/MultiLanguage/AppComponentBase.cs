@@ -11,9 +11,6 @@ namespace HortiAms.Client.MultiLanguage
             Lang.OnLanguageChanged += StateHasChanged;
         }
 
-        public void Dispose()
-        {
-            Lang.OnLanguageChanged -= StateHasChanged;
-        }
+        public void Dispose() => Lang.OnLanguageChanged -= StateHasChanged;
     }
 }

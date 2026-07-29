@@ -1,24 +1,16 @@
 ﻿using System.Net.Http.Json;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Posts;
-using HortiAms.Shared.Interfaces.Posts;
 
 namespace HortiAms.Client.Services.Posts
 {
-    public class PostsApiService : IPostsService
+    public class PostsApiService(HttpClient http)
     {
-        private readonly HttpClient _http;
-
-        public PostsApiService(HttpClient http)
-        {
-            _http = http;
-        }
-
         public async Task<Result<List<PostsDto>>> GetPostsAsync()
         {
             try
             {
-                var data = await _http.GetFromJsonAsync<List<PostsDto>>("api/posts");
+                var data = await http.GetFromJsonAsync<List<PostsDto>>("api/posts");
                 return Result<List<PostsDto>>.Success(data ?? new List<PostsDto>());
             }
             catch (Exception ex)
@@ -31,7 +23,7 @@ namespace HortiAms.Client.Services.Posts
         {
             try
             {
-                var response = await _http.GetAsync($"api/posts/{Uri.EscapeDataString(postCode)}");
+                var response = await http.GetAsync($"api/posts/{Uri.EscapeDataString(postCode)}");
                 if (!response.IsSuccessStatusCode)
                     return Result<PostsDto>.Failure("Post not found.");
                 var data = await response.Content.ReadFromJsonAsync<PostsDto>();
@@ -47,7 +39,7 @@ namespace HortiAms.Client.Services.Posts
         {
             try
             {
-                var response = await _http.PostAsJsonAsync("api/posts", post);
+                var response = await http.PostAsJsonAsync("api/posts", post);
                 if (!response.IsSuccessStatusCode)
                     return Result<string>.Failure(await response.Content.ReadAsStringAsync());
                 var code = await response.Content.ReadFromJsonAsync<string>();
@@ -63,7 +55,7 @@ namespace HortiAms.Client.Services.Posts
         {
             try
             {
-                var response = await _http.PutAsJsonAsync("api/posts", post);
+                var response = await http.PutAsJsonAsync("api/posts", post);
                 if (!response.IsSuccessStatusCode)
                     return Result<bool>.Failure(await response.Content.ReadAsStringAsync());
                 return Result<bool>.Success(true);
@@ -78,7 +70,7 @@ namespace HortiAms.Client.Services.Posts
         {
             try
             {
-                var response = await _http.DeleteAsync($"api/posts/{Uri.EscapeDataString(postCode)}");
+                var response = await http.DeleteAsync($"api/posts/{Uri.EscapeDataString(postCode)}");
                 if (!response.IsSuccessStatusCode)
                     return Result<bool>.Failure(await response.Content.ReadAsStringAsync());
                 return Result<bool>.Success(true);

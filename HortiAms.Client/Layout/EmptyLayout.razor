@@ -11,7 +11,13 @@
 @if (_isLoaded)
 {
     <MudLayout>
-        <MudAppBar Color="Color.Transparent" Elevation="0">
+        <MudAppBar Color="Color.Transparent" Elevation="0" Gutters="true">
+            <MudAvatar Size="Size.Medium" Class="mr-">
+                <MudImage Src="images/icons/Coat_of_arms_of_Chhattisgarh.jpg" Alt="Logo" Height="40" />
+            </MudAvatar>
+            <MudAvatar Size="Size.Medium" Class="mr-2">
+                <MudImage Src="images/icons/HortiLogo.jpg" Alt="Logo" Height="40" />
+            </MudAvatar>
             <MudSpacer />
             <MudTooltip Text="@(_isDarkMode ? @Lang.Text("Light Mode", "लाइट मोड") : @Lang.Text("Dark Mode", "डार्क मोड"))">
                 <MudToggleIconButton Toggled="@_isDarkMode" ToggledChanged="ToggleDarkMode" Color="Color.Primary"

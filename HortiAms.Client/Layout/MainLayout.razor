@@ -1,13 +1,12 @@
 ﻿@using HortiAms.Client.MultiLanguage
 @using HortiAms.Client.Services.Auth
 @using HortiAms.Client.Services.Common
-@using HortiAms.Shared.Interfaces.Auth
 @inject LanguageService Lang
 @inject LocalStorageService Storage
 @inject NavigationManager Nav
 @inject IDialogService DialogService
 @inject IUserContextService UserContextService
-@inject IAuthService AuthService
+@inject AuthApiService AuthService
 
 @inherits LayoutComponentBase
 
@@ -19,11 +18,17 @@
 {
     <MudLayout Style="min-height:100vh; display:flex; flex-direction:column;">
         <MudScrollToTop>
-            <MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowUpward" />
+            <MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.KeyboardArrowUp" />
         </MudScrollToTop>
         <MudAppBar Elevation="1">
             <MudToggleIconButton @bind-Toggled="_drawerOpen" Icon="@Icons.Material.Filled.Menu"
                                  ToggledIcon="@Icons.Material.Filled.Menu" />
+            <MudAvatar Size="Size.Medium" Class="mr-2">
+                <MudImage Src="images/icons/Coat_of_arms_of_Chhattisgarh.jpg" Alt="Logo" Height="40" />
+            </MudAvatar>
+            <MudAvatar Size="Size.Medium" Class="mr-2">
+                <MudImage Src="images/icons/HortiLogo.jpg" Alt="Logo" Height="40" />
+            </MudAvatar>
             <MudHidden Breakpoint="Breakpoint.Lg" Invert="true">
                 <MudText Typo="Typo.h6" Class="ml-3">@Lang.Text("Chhattisgarh Horticulture Employee Attendance", "छत्तीसगढ़ बागवानी कर्मचारी उपस्थिति")</MudText>
             </MudHidden>
@@ -169,7 +174,7 @@ else
         if (result == true)
         {
             await AuthService.LogoutAsync();
-            Nav.NavigateTo($"{Nav.BaseUri}login", forceLoad: true);
+            Nav.NavigateTo($"login", forceLoad: true);
         }
     }
 

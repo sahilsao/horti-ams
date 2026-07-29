@@ -1,12 +1,12 @@
-﻿@using HortiAms.Shared.Interfaces.Blocks
+﻿@using HortiAms.Client.Services.Blocks
+@using HortiAms.Client.Services.Employee
 @using HortiAms.Shared.Dtos.Blocks
-@using HortiAms.Shared.Dtos.Posts
 @using HortiAms.Shared.Dtos.Districts
-@using HortiAms.Shared.Interfaces.Employee
+@using HortiAms.Shared.Dtos.Posts
 @using HortiAms.Shared.Models.Employee
-@inject IBlocksService BlockService
+@inject BlocksApiService BlockService
+@inject EmployeeApiService EmployeeService
 @inject IDialogService DialogService
-@inject IEmployeeService EmployeeService
 @inject ISnackbar Snackbar
 
 <MudDialog Style="height: auto">

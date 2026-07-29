@@ -5,12 +5,6 @@ using HortiAms.Api.Services.Dashboard;
 using HortiAms.Api.Services.Districts;
 using HortiAms.Api.Services.Employee;
 using HortiAms.Api.Services.Posts;
-using HortiAms.Shared.Interfaces.Auth;
-using HortiAms.Shared.Interfaces.Blocks;
-using HortiAms.Shared.Interfaces.Dashboard;
-using HortiAms.Shared.Interfaces.Districts;
-using HortiAms.Shared.Interfaces.Employee;
-using HortiAms.Shared.Interfaces.Posts;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -31,6 +25,8 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+builder.Services.AddHostedService<RefreshTokenCleanupService>(); // if using cleanup
 
 builder.Services.AddScoped<IDistrictsService, DistrictsService>();
 builder.Services.AddScoped<IBlocksService, BlocksService>();
@@ -45,9 +41,13 @@ builder.Services.AddScoped<IAttendanceReportService, AttendanceReportService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowClient", policy =>
-         policy.WithOrigins("https://localhost:7042", "http://localhost:5078")
-               .AllowAnyHeader()
-               .AllowAnyMethod());
+        policy.WithOrigins(
+                "https://localhost:7042",
+                "http://localhost:5078",
+                "https://cghorticulture.gov.in",
+                "https://www.cghorticulture.gov.in")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
 });
 
 var jwtSection = builder.Configuration.GetSection("Jwt");

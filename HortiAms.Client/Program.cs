@@ -7,12 +7,6 @@ using HortiAms.Client.Services.Dashboard;
 using HortiAms.Client.Services.Districts;
 using HortiAms.Client.Services.Employee;
 using HortiAms.Client.Services.Posts;
-using HortiAms.Shared.Interfaces.Auth;
-using HortiAms.Shared.Interfaces.Blocks;
-using HortiAms.Shared.Interfaces.Dashboard;
-using HortiAms.Shared.Interfaces.Districts;
-using HortiAms.Shared.Interfaces.Employee;
-using HortiAms.Shared.Interfaces.Posts;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -29,6 +23,7 @@ builder.Services.AddScoped<TokenAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<TokenAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();
 builder.Services.AddTransient<AuthorizationMessageHandler>();
+builder.Services.AddTransient<RefreshTokenDelegatingHandler>();
 
 builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddScoped<LocalStorageService>();
@@ -38,22 +33,23 @@ builder.Services.AddHttpClient("Api", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7099/");
 })
+.AddHttpMessageHandler<RefreshTokenDelegatingHandler>()
 .AddHttpMessageHandler<AuthorizationMessageHandler>();
 
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
 
-builder.Services.AddScoped<LanguageService, LanguageService>();
-builder.Services.AddScoped<IAuthService, AuthApiService>();
+builder.Services.AddScoped<LanguageService>();
+builder.Services.AddScoped<AuthApiService>();
 
 // ── Feature Services (Master Data) — API-backed implementations
 
-builder.Services.AddScoped<IDistrictsService, DistrictsApiService>();
-builder.Services.AddScoped<IBlocksService, BlocksApiService>();
-builder.Services.AddScoped<IPostsService, PostsApiService>();
-builder.Services.AddScoped<IAttendanceSummaryService, AttendanceSummaryApiService>();
-builder.Services.AddScoped<IEmployeeService, EmployeeApiService>();
-builder.Services.AddScoped<IAttendanceService, AttendanceApiService>();
-builder.Services.AddScoped<IAttendanceReportService, AttendanceReportApiService>();
+builder.Services.AddScoped<DistrictsApiService>();
+builder.Services.AddScoped<BlocksApiService>();
+builder.Services.AddScoped<PostsApiService>();
+builder.Services.AddScoped<AttendanceSummaryApiService>();
+builder.Services.AddScoped<EmployeeApiService>();
+builder.Services.AddScoped<AttendanceApiService>();
+builder.Services.AddScoped<AttendanceReportApiService>();
 
 await builder.Build().RunAsync();
 

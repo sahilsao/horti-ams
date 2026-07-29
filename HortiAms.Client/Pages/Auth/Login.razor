@@ -4,12 +4,12 @@
 
 @using HortiAms.Shared.Dtos.Districts
 @using HortiAms.Client.Shared
-@using HortiAms.Shared.Interfaces.Districts
-@using HortiAms.Shared.Interfaces.Auth
+@using HortiAms.Client.Services.Districts
+@using HortiAms.Client.Services.Auth
 @using HortiAms.Client.Pages.Auth.Models
 @using HortiAms.Client.MultiLanguage
-@inject IDistrictsService DistrictsService
-@inject IAuthService AuthService
+@inject DistrictsApiService DistrictsService
+@inject AuthApiService AuthService
 @inject NavigationManager Nav
 @inject ISnackbar Snackbar
 @inherits AppComponentBase
@@ -27,6 +27,7 @@
         </MudHidden>
         <MudSpacer />
         <MudItem xs="12" sm="5">
+            
             <MudChip T="string" Color="Color.Primary" Class="mt-2 mb-2">
                 @Lang.Text("Chhattisgarh Horticulture Employee Attendance", "छत्तीसगढ़ बागवानी कर्मचारी उपस्थिति")
             </MudChip>

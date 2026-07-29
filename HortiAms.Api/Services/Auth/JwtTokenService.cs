@@ -1,19 +1,23 @@
-﻿using HortiAms.Api.Data.Contexts;
+﻿using HortiAms.Api.Models.Auth;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace HortiAms.Api.Services.Auth
 {
-    internal class JwtTokenService : IJwtTokenService
+    internal interface IJwtTokenService
     {
-        private readonly IConfiguration _config;
-        public JwtTokenService(IConfiguration config) => _config = config;
+        (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress);
+        (string token, DateTime expires) GenerateRefreshToken();
+    }
 
+    internal class JwtTokenService(IConfiguration config) : IJwtTokenService
+    {
         public (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress)
         {
-            var jwtSection = _config.GetSection("Jwt");
+            var jwtSection = config.GetSection("Jwt");
             var key = jwtSection["Key"]!;
             var issuer = jwtSection["Issuer"]!;
             var audience = jwtSection["Audience"]!;
@@ -44,6 +48,13 @@ namespace HortiAms.Api.Services.Auth
                 signingCredentials: credentials);
 
             return (new JwtSecurityTokenHandler().WriteToken(token), expires);
+        }
+        public (string token, DateTime expires) GenerateRefreshToken()
+        {
+            var bytes = RandomNumberGenerator.GetBytes(64);
+            var token = Convert.ToBase64String(bytes);
+            var expires = DateTime.UtcNow.AddDays(7);
+            return (token, expires);
         }
     }
 }

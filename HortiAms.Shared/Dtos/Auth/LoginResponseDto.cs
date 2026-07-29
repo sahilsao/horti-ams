@@ -5,11 +5,12 @@ using System.Text;
 namespace HortiAms.Shared.Dtos.Auth
 {
     public record LoginResponseDto(
-        string Token,
-        DateTime ExpiresAtUtc,
-        string UserId,
-        string Role,
-        string UsernameEn,
-        string UsernameHi
-    );
+      string AccessToken,
+      DateTime AccessTokenExpires,
+      string RefreshToken,
+      DateTime RefreshTokenExpires,
+      string UserId,
+      string Role,
+      string UsernameEn,
+      string UsernameHi);
 }
