@@ -8,8 +8,8 @@
     <script>
         (function () {
             var path = window.location.pathname;
-            //var base = path.indexOf('/ufp/horti/ams/') === 0 ? '/ufp/horti/ams/' : '/';
-            var base = path.indexOf('/ams/') === 0 ? '/ams/' : '/';
+            var base = path.indexOf('/ufp/horti/ams/') === 0 ? '/ufp/horti/ams/' : '/';
+            //var base = path.indexOf('/ams/') === 0 ? '/ams/' : '/';
             document.write('<base href="' + base + '">');
         })();
     </script>
@@ -44,7 +44,11 @@
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="js/filedownload.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
-    <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });
+        }
+    </script>
 </body>
 
 </html>
