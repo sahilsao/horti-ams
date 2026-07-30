@@ -3,16 +3,16 @@ using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Dtos.Auth;
 using HortiAms.Shared.Enums.Auth;
 
-namespace HortiAms.Api.Services.Auth
+namespace HortiAms.Api.Repository.Auth
 {
-    internal interface IPasswordService
+    internal interface IPasswordRepository
     {
         Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword);
         Task<PasswordUpdateResult> AdminResetPasswordAsync(string userId, string newPassword);
         Task<List<AccountDto>> GetDistrictAccountsAsync();
     }
 
-    public class PasswordService(DapperContext db) : IPasswordService
+    public class PasswordRepository(DapperContext db) : IPasswordRepository
     {
         public async Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword)
         {

@@ -4,16 +4,16 @@ using HortiAms.Api.Models.Auth;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HortiAms.Api.Services.Auth
+namespace HortiAms.Api.Repository.Auth
 {
-    public interface IRefreshTokenService
+    public interface IRefreshTokenRepository
     {
         Task<RefreshTokenRecord> StoreAsync(string userId, string rawToken, DateTime expires, string? ip);
         Task<RefreshTokenRecord?> ValidateAsync(string rawToken);
         Task RevokeAsync(RefreshTokenRecord token, string? replacedByHash = null);
         Task RevokeAllForUserAsync(string userId);
     }
-    internal class RefreshTokenService(DapperContext db) : IRefreshTokenService
+    internal class RefreshTokenRepository(DapperContext db) : IRefreshTokenRepository
     {
         private static string Hash(string raw)
         {

@@ -1,5 +1,5 @@
 ﻿using ClosedXML.Excel;
-using HortiAms.Api.Services.Dashboard;
+using HortiAms.Api.Repository.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Drawing;
@@ -10,7 +10,7 @@ namespace HortiAms.Api.Controllers.Dashboard
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin,District")]
-    public class DashboardController(IAttendanceSummaryService summaryService) : ControllerBase
+    public class DashboardController(IAttendanceSummaryRepository summaryRepository) : ControllerBase
     {
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary([FromQuery] string? districtId, [FromQuery] int month, [FromQuery] int year)
@@ -18,7 +18,7 @@ namespace HortiAms.Api.Controllers.Dashboard
             var effectiveDistrictId = ResolveDistrictId(districtId, out var error);
             if (error is not null) return error;
 
-            var result = await summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
+            var result = await summaryRepository.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
             return result.IsSuccess ? Ok(result.Value) : Problem(detail: result.Error, statusCode: 500);
         }
 
@@ -26,7 +26,7 @@ namespace HortiAms.Api.Controllers.Dashboard
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllDistrictsSummary([FromQuery] int month, [FromQuery] int year)
         {
-            var result = await summaryService.GetEmployeeWiseSummaryForAllDistrictsAsync(month, year);
+            var result = await summaryRepository.GetEmployeeWiseSummaryForAllDistrictsAsync(month, year);
             if (!result.IsSuccess)
                 return Problem(detail: result.Error, statusCode: 500);
             return Ok(result.Value);
@@ -45,7 +45,7 @@ namespace HortiAms.Api.Controllers.Dashboard
             var effectiveDistrictId = ResolveDistrictId(districtId, out var error);
             if (error is not null) return error;
 
-            var result = await summaryService.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
+            var result = await summaryRepository.GetEmployeeWiseSummaryAsync(effectiveDistrictId!, month, year);
             if (!result.IsSuccess)
                 return Problem(detail: result.Error, statusCode: 500);
 

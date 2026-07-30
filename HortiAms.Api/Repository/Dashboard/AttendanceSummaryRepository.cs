@@ -1,18 +1,17 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Api.Services.Dashboard;
 using HortiAms.Shared.Models.Attendance;
 
-namespace HortiAms.Api.Services.Dashboard
+namespace HortiAms.Api.Repository.Dashboard
 {
-    public interface IAttendanceSummaryService
+    public interface IAttendanceSummaryRepository
     {
         Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year);
         Task<Result<Dictionary<string, List<AttendanceModel>>>> GetEmployeeWiseSummaryForAllDistrictsAsync(int month, int year);
     }
 
-    public class AttendanceSummaryService(DapperContext db) : IAttendanceSummaryService
+    public class AttendanceSummaryRepository(DapperContext db) : IAttendanceSummaryRepository
     {
         public async Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year)
         {

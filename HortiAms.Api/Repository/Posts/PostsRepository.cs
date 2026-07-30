@@ -2,11 +2,10 @@
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Posts;
-using HortiAms.Api.Services.Posts;
 
-namespace HortiAms.Api.Services.Posts
+namespace HortiAms.Api.Repository.Posts
 {
-    public interface IPostsService
+    public interface IPostsRepository
     {
         Task<Result<List<PostsDto>>> GetPostsAsync();
         Task<Result<PostsDto>> GetByCodeAsync(string postCode);
@@ -14,7 +13,7 @@ namespace HortiAms.Api.Services.Posts
         Task<Result<bool>> UpdateAsync(PostsDto post);
         Task<Result<bool>> DeleteAsync(string postCode);
     }
-    public class PostsService(DapperContext db) : IPostsService
+    public class PostsRepository(DapperContext db) : IPostsRepository
     {
         public async Task<Result<List<PostsDto>>> GetPostsAsync()
         {

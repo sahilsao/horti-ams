@@ -1,9 +1,9 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
 
-namespace HortiAms.Api.Services.Auth
+namespace HortiAms.Api.Repository.Auth
 {
-    public class RefreshTokenCleanupService(IServiceProvider services, ILogger<RefreshTokenCleanupService> logger) : BackgroundService
+    public class RefreshTokenCleanupRepository(IServiceProvider services, ILogger<RefreshTokenCleanupRepository> logger) : BackgroundService
     {
         private static readonly TimeSpan Interval = TimeSpan.FromHours(24);
 

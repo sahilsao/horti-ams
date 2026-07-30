@@ -1,17 +1,16 @@
 ﻿using Dapper;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Api.Services.Employee;
 using HortiAms.Shared.Models.Employee;
 
-namespace HortiAms.Api.Services.Employee
+namespace HortiAms.Api.Repository.Employee
 {
-    public interface IAttendanceReportService
+    public interface IAttendanceReportRepository
     {
         Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year);
         Task<Result<long>> SaveAsync(AttendanceReportModel report);
     }
-    public class AttendanceReportService(DapperContext db) : IAttendanceReportService
+    public class AttendanceReportRepository(DapperContext db) : IAttendanceReportRepository
     {
         public async Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year)
         {

@@ -2,15 +2,15 @@
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Api.Models.Auth;
 
-namespace HortiAms.Api.Services.Auth
+namespace HortiAms.Api.Repository.Auth
 {
-    internal interface ILoginService
+    internal interface ILoginRepository
     {
         Task<LoginRecord?> VerifyAsync(string userId, string password);
         Task<LoginRecord?> GetByIdAsync(string userId);
     }
 
-    internal class LoginService(DapperContext db) : ILoginService
+    internal class LoginRepository(DapperContext db) : ILoginRepository
     {
         private const string SelectUserSql = """
             SELECT

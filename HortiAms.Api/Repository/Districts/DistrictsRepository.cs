@@ -3,15 +3,15 @@ using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Districts;
 
-namespace HortiAms.Api.Services.Districts
+namespace HortiAms.Api.Repository.Districts
 {
-    public interface IDistrictsService
+    public interface IDistrictsRepository
     {
         /// <summary>Returns all districts</summary>
         Task<Result<List<DistrictsDto>>> GetDistrictsAsync();
     }
 
-    public class DistrictsService(DapperContext db) : IDistrictsService
+    public class DistrictsRepository(DapperContext db) : IDistrictsRepository
     {
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {

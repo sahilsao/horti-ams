@@ -4,9 +4,9 @@ using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Models.Employee;
 
-namespace HortiAms.Api.Services.Employee
+namespace HortiAms.Api.Repository.Employee
 {
-    public interface IEmployeeService
+    public interface IEmployeeRepository
     {
         Task<Result<int>> SaveAsync(EmployeeModel model);
         Task<Result<List<EmployeeModel>>> GetAllAsync();
@@ -14,7 +14,7 @@ namespace HortiAms.Api.Services.Employee
         Task<Result<List<EmployeeModel>>> GetByDistrictIdAsync(string districtId);
         Task<Result<int>> DeleteAsync(long employeeId);
     }
-    public class EmployeeService(DapperContext db, IHttpContextAccessor httpContextAccessor) : IEmployeeService
+    public class EmployeeRepository(DapperContext db, IHttpContextAccessor httpContextAccessor) : IEmployeeRepository
     {
         private const string PostJoins = """
         LEFT JOIN mas_employeeposts emp ON e.PostCode = emp.postcode

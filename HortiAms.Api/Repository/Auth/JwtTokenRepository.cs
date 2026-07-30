@@ -5,15 +5,15 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HortiAms.Api.Services.Auth
+namespace HortiAms.Api.Repository.Auth
 {
-    internal interface IJwtTokenService
+    internal interface IJwtTokenRepository
     {
         (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress);
         (string token, DateTime expires) GenerateRefreshToken();
     }
 
-    internal class JwtTokenService(IConfiguration config) : IJwtTokenService
+    internal class JwtTokenRepository(IConfiguration config) : IJwtTokenRepository
     {
         public (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress)
         {

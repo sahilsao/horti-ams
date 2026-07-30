@@ -1,6 +1,6 @@
 ﻿using HortiAms.Api.Common;
-using HortiAms.Api.Services.Districts;
-using HortiAms.Api.Services.Employee;
+using HortiAms.Api.Repository.Districts;
+using HortiAms.Api.Repository.Employee;
 using HortiAms.Shared.Models.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -12,8 +12,8 @@ namespace HortiAms.Api.Controllers.Employee
     [ApiController]
     [Authorize]
     public class AttendanceReportController(
-        IAttendanceReportService reportService,
-        IDistrictsService districtsService,
+        IAttendanceReportRepository reportRepository,
+        IDistrictsRepository districtsRepository,
         IWebHostEnvironment env) : ControllerBase
     {
         private const long MaxFileSizeBytes = 5 * 1024 * 1024;
@@ -25,7 +25,7 @@ namespace HortiAms.Api.Controllers.Employee
             var resolved = DistrictScopeHelper.Resolve(User, districtId, out var error);
             if (error is not null) return MapError(error.Value);
 
-            var result = await reportService.GetByDistrictMonthAsync(resolved!, month, year);
+            var result = await reportRepository.GetByDistrictMonthAsync(resolved!, month, year);
             return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
         }
 
@@ -46,7 +46,7 @@ namespace HortiAms.Api.Controllers.Employee
                 return BadRequest("File size must not exceed 5 MB.");
 
             // Resolve human-readable district name for the folder (matches legacy behavior)
-            var districtsResult = await districtsService.GetDistrictsAsync();
+            var districtsResult = await districtsRepository.GetDistrictsAsync();
             var districtDisplayName = districtsResult.IsSuccess
                 ? districtsResult.Value!.FirstOrDefault(d => d.DistrictId.ToString() == districtId)?.DistrictName
                 : null;
@@ -76,7 +76,7 @@ namespace HortiAms.Api.Controllers.Employee
                 UploadedBy = districtId
             };
 
-            var dbResult = await reportService.SaveAsync(report);
+            var dbResult = await reportRepository.SaveAsync(report);
             return dbResult.IsSuccess ? Ok(new { reportId = dbResult.Value, filePath = relativePath }) : Problem(detail: dbResult.Error, statusCode: 500);
         }
 

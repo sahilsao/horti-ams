@@ -2,12 +2,11 @@
 using HortiAms.Api.Common;
 using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
-using HortiAms.Api.Services.Employee;
 using HortiAms.Shared.Models.Attendance;
 
-namespace HortiAms.Api.Services.Employee
+namespace HortiAms.Api.Repository.Employee
 {
-    public interface IAttendanceService
+    public interface IAttendanceRepository
     {
         Task<Result<int>> SaveAsync(AttendanceModel model);
         Task<Result<AttendanceModel>> GetByEmployeeMonthAsync(string employeeCode, int month, int year);
@@ -16,7 +15,7 @@ namespace HortiAms.Api.Services.Employee
         Task<string?> GetEmployeeDistrictIdAsync(string employeeCode);
     }
 
-    public class AttendanceService(DapperContext db, IHttpContextAccessor httpContextAccessor) : IAttendanceService
+    public class AttendanceRepository(DapperContext db, IHttpContextAccessor httpContextAccessor) : IAttendanceRepository
     {
         public async Task<Result<int>> SaveAsync(AttendanceModel model)
         {

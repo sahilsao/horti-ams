@@ -3,15 +3,15 @@ using HortiAms.Api.Data.Contexts;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Blocks;
 
-namespace HortiAms.Api.Services.Blocks
+namespace HortiAms.Api.Repository.Blocks
 {
-    public interface IBlocksService
+    public interface IBlocksRepository
     {
         /// <summary>Returns all blocks for a given district, ordered by name.</summary>
         Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId);
     }
 
-    public class BlocksService(DapperContext db) : IBlocksService
+    public class BlocksRepository(DapperContext db) : IBlocksRepository
     {
         public async Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId)
         {

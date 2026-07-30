@@ -1,10 +1,10 @@
 using HortiAms.Api.Data.Contexts;
-using HortiAms.Api.Services.Auth;
-using HortiAms.Api.Services.Blocks;
-using HortiAms.Api.Services.Dashboard;
-using HortiAms.Api.Services.Districts;
-using HortiAms.Api.Services.Employee;
-using HortiAms.Api.Services.Posts;
+using HortiAms.Api.Repository.Auth;
+using HortiAms.Api.Repository.Blocks;
+using HortiAms.Api.Repository.Dashboard;
+using HortiAms.Api.Repository.Districts;
+using HortiAms.Api.Repository.Employee;
+using HortiAms.Api.Repository.Posts;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -12,7 +12,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add Services to the container.
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
@@ -21,21 +21,21 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<DapperContext>();
 
 // ── Services
-builder.Services.AddScoped<ILoginService, LoginService>();
-builder.Services.AddScoped<IPasswordService, PasswordService>();
-builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-builder.Services.AddHostedService<RefreshTokenCleanupService>(); // if using cleanup
+builder.Services.AddScoped<ILoginRepository, LoginRepository>();
+builder.Services.AddScoped<IPasswordRepository, PasswordRepository>();
+builder.Services.AddScoped<IJwtTokenRepository, JwtTokenRepository>();
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddHostedService<RefreshTokenCleanupRepository>(); // if using cleanup
 
-builder.Services.AddScoped<IDistrictsService, DistrictsService>();
-builder.Services.AddScoped<IBlocksService, BlocksService>();
-builder.Services.AddScoped<IPostsService, PostsService>();
-builder.Services.AddScoped<IAttendanceSummaryService, AttendanceSummaryService>();
+builder.Services.AddScoped<IDistrictsRepository, DistrictsRepository>();
+builder.Services.AddScoped<IBlocksRepository, BlocksRepository>();
+builder.Services.AddScoped<IPostsRepository, PostsRepository>();
+builder.Services.AddScoped<IAttendanceSummaryRepository, AttendanceSummaryRepository>();
 
-builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-builder.Services.AddScoped<IAttendanceService, AttendanceService>();
-builder.Services.AddScoped<IAttendanceReportService, AttendanceReportService>();
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+builder.Services.AddScoped<IAttendanceReportRepository, AttendanceReportRepository>();
 
 // ── CORS (allow the WASM client to call this API)
 builder.Services.AddCors(options =>
