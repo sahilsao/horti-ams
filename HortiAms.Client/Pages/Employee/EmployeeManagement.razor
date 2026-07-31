@@ -83,7 +83,7 @@
     </HeaderContent>
 
     <RowTemplate>
-        <MudTd>@context.EmployeeId</MudTd>
+        <MudTd>@(Employees.Count - Employees.IndexOf(context))</MudTd>
         <MudTd DataLabel="@Lang.Text("Officer/Employee Code", "अधिकारी/कर्मचारी कोड")">@context.EmployeeCode</MudTd>
         <MudTd DataLabel="@Lang.Text("Officer/Employee Name", "अधिकारी/कर्मचारी का नाम")">@context.EmployeeName</MudTd>
         <MudTd DataLabel="@Lang.Text("District", "जिला")">
