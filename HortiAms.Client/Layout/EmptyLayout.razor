@@ -6,8 +6,7 @@
 @inject LanguageService Lang
 @inject LocalStorageService Storage
 
-<MudThemeProvider Theme="@_theme"
-                  IsDarkMode="@_isDarkMode" />
+<MudThemeProvider Theme="@_theme" IsDarkMode="@_isDarkMode" />
 
 <MudPopoverProvider />
 <MudDialogProvider />
@@ -15,98 +14,57 @@
 
 <MudLayout>
 
-    <MudAppBar Color="Color.Transparent"
-               Elevation="0"
-               Gutters="true">
+    <MudAppBar Color="Color.Transparent" Elevation="0" Gutters="true">
 
-        <MudAvatar Size="Size.Medium"
-                   Class="mr-2">
-
-            <MudImage Src="images/icons/Coat_of_arms_of_Chhattisgarh.jpg"
-                      Alt="Logo"
-                      Height="40" />
-
+        <MudAvatar Size="Size.Medium" Class="mr-2">
+            <MudImage Src="images/icons/Coat_of_arms_of_Chhattisgarh.jpg" Alt="Logo" Height="40" />
         </MudAvatar>
 
-        <MudAvatar Size="Size.Medium"
-                   Class="mr-2">
-
-            <MudImage Src="images/icons/HortiLogo.jpg"
-                      Alt="Logo"
-                      Height="40" />
-
+        <MudAvatar Size="Size.Medium" Class="mr-2">
+            <MudImage Src="images/icons/HortiLogo.jpg" Alt="Logo" Height="40" />
         </MudAvatar>
 
         <MudSpacer />
 
         <!-- Dark Mode -->
-        <MudTooltip Text="@(
-                    _isDarkMode
-                        ? Lang.Text("Light Mode", "लाइट मोड")
-                                : Lang.Text("Dark Mode", "डार्क मोड"))">
-
+        <MudTooltip Text="@(_isDarkMode ? Lang.Text("Light Mode", "लाइट मोड") : Lang.Text("Dark Mode", "डार्क मोड"))">
             <MudToggleIconButton Toggled="@_isDarkMode"
                                  ToggledChanged="ToggleDarkMode"
                                  Color="Color.Primary"
                                  Icon="@Icons.Material.Filled.ModeNight"
                                  ToggledIcon="@Icons.Material.Filled.LightMode" />
-
         </MudTooltip>
 
-
         <!-- Language -->
-        <MudTooltip Text="@Lang.Text(
-                                    "Change to English",
-                                    "हिन्दी मे बदले")">
-
+        <MudTooltip Text="@Lang.Text("Change to English", "हिन्दी मे बदले")">
             <MudToggleIconButton Toggled="@_isHindi"
                                  ToggledChanged="ToggleLanguage"
                                  Color="Color.Primary"
                                  Icon="@Icons.Material.Filled.Language"
                                  ToggledIcon="@Icons.Material.Filled.Translate" />
-
         </MudTooltip>
 
     </MudAppBar>
 
-
     <MudMainContent>
-
         <MudContainer MaxWidth="MaxWidth.Large">
-
             @Body
-
         </MudContainer>
-
     </MudMainContent>
 
 </MudLayout>
 
-
-<div id="blazor-error-ui"
-     data-nosnippet>
-
+<div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
-
-    <a href="." class="reload">
-        Reload
-    </a>
-
-    <span class="dismiss">
-        🗙
-    </span>
-
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
 </div>
-
 
 @code {
 
     private bool _isDarkMode = false;
-
     private bool _isHindi = true;
-
     private MudTheme _theme = new();
-
 
     // ---------------------------------------------------------
     // Initialization
@@ -120,34 +78,19 @@
 
         try
         {
-            var darkMode =
-                await Storage.GetAsync<bool>("darkMode");
+            var darkMode = await Storage.GetAsync<bool>("darkMode");
+            var isHindi = await Storage.GetAsync<bool>("isHindi");
 
-            var isHindi =
-                await Storage.GetAsync<bool>("isHindi");
-
-
-            _isDarkMode =
-                darkMode.Success
-                    ? darkMode.Value
-                    : false;
-
-
-            _isHindi =
-                isHindi.Success
-                    ? isHindi.Value
-                    : true;
-
+            _isDarkMode = darkMode.Success ? darkMode.Value : false;
+            _isHindi = isHindi.Success ? isHindi.Value : true;
 
             Lang.SetLanguage(_isHindi);
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"HortiAms layout initialization error: {ex}");
+            Console.WriteLine($"HortiAms layout initialization error: {ex}");
         }
     }
-
 
     // ---------------------------------------------------------
     // Theme
@@ -158,11 +101,8 @@
         _theme = new MudTheme
         {
             PaletteLight = _lightPalette,
-
             PaletteDark = _darkPalette,
-
             LayoutProperties = new LayoutProperties(),
-
             Typography = new Typography
             {
                 Default = new DefaultTypography
@@ -179,7 +119,6 @@
         };
     }
 
-
     // ---------------------------------------------------------
     // Dark Mode
     // ---------------------------------------------------------
@@ -187,12 +126,8 @@
     private async Task ToggleDarkMode(bool value)
     {
         _isDarkMode = value;
-
-        await Storage.SetAsync(
-            "darkMode",
-            value);
+        await Storage.SetAsync("darkMode", value);
     }
-
 
     // ---------------------------------------------------------
     // Language
@@ -201,22 +136,15 @@
     private async Task ToggleLanguage(bool value)
     {
         _isHindi = value;
-
         Lang.SetLanguage(value);
-
-        await Storage.SetAsync(
-            "isHindi",
-            value);
+        await Storage.SetAsync("isHindi", value);
     }
-
 
     private void OnLanguageChanged()
     {
         _isHindi = Lang.IsHindi;
-
         InvokeAsync(StateHasChanged);
     }
-
 
     // ---------------------------------------------------------
     // Dispose
@@ -227,7 +155,6 @@
         Lang.OnLanguageChanged -= OnLanguageChanged;
     }
 
-
     // ---------------------------------------------------------
     // Light Palette
     // ---------------------------------------------------------
@@ -235,19 +162,12 @@
     private readonly PaletteLight _lightPalette = new()
     {
         Black = "#110e2d",
-
         AppbarText = "#424242",
-
-        AppbarBackground =
-            "rgba(255,255,255,0.8)",
-
+        AppbarBackground = "rgba(255,255,255,0.8)",
         DrawerBackground = "#ffffff",
-
         GrayLight = "#e8e8e8",
-
         GrayLighter = "#f9f9f9",
     };
-
 
     // ---------------------------------------------------------
     // Dark Palette
@@ -256,55 +176,29 @@
     private readonly PaletteDark _darkPalette = new()
     {
         Primary = "#7e6fff",
-
         Surface = "#1e1e2d",
-
         Background = "#1a1a27",
-
         BackgroundGray = "#151521",
-
         AppbarText = "#92929f",
-
-        AppbarBackground =
-            "rgba(26,26,39,0.8)",
-
+        AppbarBackground = "rgba(26,26,39,0.8)",
         DrawerBackground = "#1a1a27",
-
         ActionDefault = "#74718e",
-
         ActionDisabled = "#9999994d",
-
-        ActionDisabledBackground =
-            "#605f6d4d",
-
+        ActionDisabledBackground = "#605f6d4d",
         TextPrimary = "#b2b0bf",
-
         TextSecondary = "#92929f",
-
         TextDisabled = "#ffffff33",
-
         DrawerIcon = "#92929f",
-
         DrawerText = "#92929f",
-
         GrayLight = "#2a2833",
-
         GrayLighter = "#1e1e2d",
-
         Info = "#4a86ff",
-
         Success = "#3dcb6c",
-
         Warning = "#ffb545",
-
         Error = "#ff3f5f",
-
         LinesDefault = "#33323e",
-
         TableLines = "#33323e",
-
         Divider = "#292838",
-
         OverlayLight = "#1e1e2d80",
     };
 }
