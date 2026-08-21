@@ -1,4 +1,4 @@
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Api.Repository.Auth;
 using HortiAms.Api.Repository.Blocks;
 using HortiAms.Api.Repository.Dashboard;
@@ -17,8 +17,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 
-// ── Data Context
-builder.Services.AddSingleton<DapperContext>();
+// ── Database Factory
+builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 
 // ── Services
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();

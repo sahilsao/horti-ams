@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Posts;
 
@@ -13,13 +13,13 @@ namespace HortiAms.Api.Repository.Posts
         Task<Result<bool>> UpdateAsync(PostsDto post);
         Task<Result<bool>> DeleteAsync(string postCode);
     }
-    public class PostsRepository(DapperContext db) : IPostsRepository
+    public class PostsRepository(IDbConnectionFactory dbFactory) : IPostsRepository
     {
         public async Task<Result<List<PostsDto>>> GetPostsAsync()
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = """            
                 SELECT postcode as PostCode, postname_en AS PostNameEng, postname_hi AS PostNameHin
@@ -39,7 +39,7 @@ namespace HortiAms.Api.Repository.Posts
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = """
                 SELECT postcode AS PostCode, postname_en AS PostNameEng, postname_hi AS PostNameHin
@@ -63,7 +63,7 @@ namespace HortiAms.Api.Repository.Posts
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = """
                 INSERT INTO mas_employeeposts (postcode, postname_en, postname_hi)
@@ -91,7 +91,7 @@ namespace HortiAms.Api.Repository.Posts
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = """
                 UPDATE mas_employeeposts
@@ -121,7 +121,7 @@ namespace HortiAms.Api.Repository.Posts
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = "DELETE FROM mas_employeeposts WHERE postcode = @postcode";
                 var rows = await connection.ExecuteAsync(sql, new { postcode = postCode });

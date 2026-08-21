@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using HortiAms.Api.Common;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
+using HortiAms.Api.Helpers;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Models.Attendance;
 
@@ -15,14 +15,14 @@ namespace HortiAms.Api.Repository.Employee
         Task<string?> GetEmployeeDistrictIdAsync(string employeeCode);
     }
 
-    public class AttendanceRepository(DapperContext db, IHttpContextAccessor httpContextAccessor) : IAttendanceRepository
+    public class AttendanceRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) : IAttendanceRepository
     {
         public async Task<Result<int>> SaveAsync(AttendanceModel model)
         {
             try
             {
-                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor.HttpContext);
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 connection.Open();
                 using var transaction = connection.BeginTransaction();
 
@@ -146,7 +146,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string sql = """
                 SELECT a.*, e.EmployeeName
                 FROM employee_attendance a
@@ -172,7 +172,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string sql = "SELECT IFNULL(CasualLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
                 return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
             }
@@ -183,7 +183,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string sql = "SELECT IFNULL(OptionalLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
                 return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
             }
@@ -193,7 +193,7 @@ namespace HortiAms.Api.Repository.Employee
         /// <summary>Used by the controller to verify a District-role caller owns this employee before saving attendance.</summary>
         public async Task<string?> GetEmployeeDistrictIdAsync(string employeeCode)
         {
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             const string sql = "SELECT DistrictId FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
             return await connection.ExecuteScalarAsync<string>(sql, new { EmployeeCode = employeeCode });
         }

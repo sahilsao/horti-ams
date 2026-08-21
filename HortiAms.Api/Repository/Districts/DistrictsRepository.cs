@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Districts;
 
@@ -11,13 +11,13 @@ namespace HortiAms.Api.Repository.Districts
         Task<Result<List<DistrictsDto>>> GetDistrictsAsync();
     }
 
-    public class DistrictsRepository(DapperContext db) : IDistrictsRepository
+    public class DistrictsRepository(IDbConnectionFactory dbFactory) : IDistrictsRepository
     {
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string sql = """
                 SELECT district_id as DistrictId, district_name_en as DistrictName, district_name_hi as DistrictNameHindi
                 FROM mas_district_office Where state_code = '22'

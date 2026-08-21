@@ -1,6 +1,7 @@
 ﻿using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Auth;
 using HortiAms.Shared.Enums.Auth;
+using HortiAms.Api.Helpers;
 
 namespace HortiAms.Api.Repository.Auth
 {
@@ -21,10 +22,6 @@ namespace HortiAms.Api.Repository.Auth
         IRefreshTokenRepository refreshTokenRepository,
         IHttpContextAccessor httpContextAccessor) : IAuthRepository
     {
-        private string? GetClientIp() =>
-            httpContextAccessor.HttpContext?.Request.Headers["X-Forwarded-For"]
-                .ToString().Split(',', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
-            ?? httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
         public async Task<Result<LoginResponseDto>> LoginAsync(string username, string password)
         {
@@ -32,7 +29,7 @@ namespace HortiAms.Api.Repository.Auth
             if (user is null)
                 return Result<LoginResponseDto>.Failure("Invalid User ID or Password.");
 
-            var ip = GetClientIp();
+            var ip = IpAddressHelper.GetClientIp(httpContextAccessor);
 
             var (accessToken, accessExpires) = jwtTokenRepository.GenerateToken(user, ip);
             var (refreshToken, refreshExpires) = jwtTokenRepository.GenerateRefreshToken();
@@ -57,7 +54,7 @@ namespace HortiAms.Api.Repository.Auth
             if (user is null)
                 return Result<LoginResponseDto>.Failure("User not found.");
 
-            var ip = GetClientIp();
+            var ip = IpAddressHelper.GetClientIp(httpContextAccessor);
 
             var (accessToken, accessExpires) = jwtTokenRepository.GenerateToken(user, ip);
             var (newRefreshToken, refreshExpires) = jwtTokenRepository.GenerateRefreshToken();

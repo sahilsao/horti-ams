@@ -1,4 +1,4 @@
-﻿using HortiAms.Api.Models.Auth;
+﻿using HortiAms.Shared.Models.Auth;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;

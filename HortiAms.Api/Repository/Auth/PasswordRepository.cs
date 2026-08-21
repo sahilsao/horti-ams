@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Dtos.Auth;
 using HortiAms.Shared.Enums.Auth;
 
@@ -12,14 +12,14 @@ namespace HortiAms.Api.Repository.Auth
         Task<List<AccountDto>> GetDistrictAccountsAsync();
     }
 
-    public class PasswordRepository(DapperContext db) : IPasswordRepository
+    public class PasswordRepository(IDbConnectionFactory dbFactory) : IPasswordRepository
     {
         public async Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword)
         {
             const string fetchSql = "SELECT password FROM mas_attendance_accounts WHERE userid = @UserId";
             const string updateSql = "UPDATE mas_attendance_accounts SET password = @NewPassword WHERE userid = @UserId";
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             var storedHash = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId });
             if (storedHash is null) return PasswordUpdateResult.UserNotFound;
 
@@ -36,7 +36,7 @@ namespace HortiAms.Api.Repository.Auth
             const string existsSql = "SELECT userid FROM mas_attendance_accounts WHERE userid = @UserId";
             const string updateSql = "UPDATE mas_attendance_accounts SET password = @NewPassword WHERE userid = @UserId";
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             var exists = await connection.QuerySingleOrDefaultAsync<string>(existsSql, new { UserId = userId });
             if (exists is null) return PasswordUpdateResult.UserNotFound;
 
@@ -53,7 +53,7 @@ namespace HortiAms.Api.Repository.Auth
             WHERE userid <> 'admin'
             ORDER BY userid DESC
             """;
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             var result = await connection.QueryAsync<AccountDto>(sql);
             return result.ToList();
         }

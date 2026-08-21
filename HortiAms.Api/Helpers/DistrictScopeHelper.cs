@@ -1,6 +1,6 @@
 ﻿using System.Security.Claims;
 
-namespace HortiAms.Api.Common
+namespace HortiAms.Api.Helpers
 {
     public static class DistrictScopeHelper
     {

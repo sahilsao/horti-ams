@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using HortiAms.Api.Common;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Helpers;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Models.Employee;
 
@@ -14,7 +14,7 @@ namespace HortiAms.Api.Repository.Employee
         Task<Result<List<EmployeeModel>>> GetByDistrictIdAsync(string districtId);
         Task<Result<int>> DeleteAsync(long employeeId);
     }
-    public class EmployeeRepository(DapperContext db, IHttpContextAccessor httpContextAccessor) : IEmployeeRepository
+    public class EmployeeRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) : IEmployeeRepository
     {
         private const string PostJoins = """
         LEFT JOIN mas_employeeposts emp ON e.PostCode = emp.postcode
@@ -53,10 +53,10 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor.HttpContext);
+                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
                 var actor = httpContextAccessor.HttpContext?.User.Identity?.Name ?? "Admin";
 
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 if (model.EmployeeId == 0)
                 {
@@ -139,7 +139,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -161,7 +161,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -184,7 +184,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
@@ -208,7 +208,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 connection.Open();
                 using var transaction = connection.BeginTransaction();
 

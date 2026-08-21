@@ -1,6 +1,6 @@
-﻿namespace HortiAms.Api.Models.Auth
+﻿namespace HortiAms.Shared.Models.Auth
 {
-    internal sealed class LoginRecord
+    public class LoginRecord
     {
         public string UserId { get; set; } = "";
         public string Password { get; set; } = ""; // BCrypt hash

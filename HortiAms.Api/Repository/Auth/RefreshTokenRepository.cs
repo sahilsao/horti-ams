@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
-using HortiAms.Api.Models.Auth;
+using HortiAms.Api.Data;
+using HortiAms.Shared.Models.Auth;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,7 +13,7 @@ namespace HortiAms.Api.Repository.Auth
         Task RevokeAsync(RefreshTokenRecord token, string? replacedByHash = null);
         Task RevokeAllForUserAsync(string userId);
     }
-    internal class RefreshTokenRepository(DapperContext db) : IRefreshTokenRepository
+    internal class RefreshTokenRepository(IDbConnectionFactory dbFactory) : IRefreshTokenRepository
     {
         private static string Hash(string raw)
         {
@@ -29,7 +29,7 @@ namespace HortiAms.Api.Repository.Auth
             SELECT LAST_INSERT_ID();
             """;
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             var hash = Hash(rawToken);
 
             var id = await connection.ExecuteScalarAsync<long>(sql, new
@@ -63,7 +63,7 @@ namespace HortiAms.Api.Repository.Auth
             WHERE token_hash = @TokenHash
             """;
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             var hash = Hash(rawToken);
             var token = await connection.QuerySingleOrDefaultAsync<RefreshTokenRecord>(sql, new { TokenHash = hash });
 
@@ -86,7 +86,7 @@ namespace HortiAms.Api.Repository.Auth
             WHERE id = @Id
             """;
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             await connection.ExecuteAsync(sql, new { token.Id, ReplacedByHash = replacedByHash });
         }
 
@@ -98,7 +98,7 @@ namespace HortiAms.Api.Repository.Auth
             WHERE userid = @UserId AND revoked_at IS NULL
             """;
 
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             await connection.ExecuteAsync(sql, new { UserId = userId });
         }
     }

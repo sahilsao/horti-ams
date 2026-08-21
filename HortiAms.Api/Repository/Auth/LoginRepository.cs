@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
-using HortiAms.Api.Models.Auth;
+using HortiAms.Api.Data;
+using HortiAms.Shared.Models.Auth;
 
 namespace HortiAms.Api.Repository.Auth
 {
@@ -10,7 +10,7 @@ namespace HortiAms.Api.Repository.Auth
         Task<LoginRecord?> GetByIdAsync(string userId);
     }
 
-    internal class LoginRepository(DapperContext db) : ILoginRepository
+    internal class LoginRepository(IDbConnectionFactory dbFactory) : ILoginRepository
     {
         private const string SelectUserSql = """
             SELECT
@@ -34,7 +34,7 @@ namespace HortiAms.Api.Repository.Auth
 
         public async Task<LoginRecord?> GetByIdAsync(string userId)
         {
-            using var connection = db.CreateConnection_HorticultureAMSConn();
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
             return await connection.QueryFirstOrDefaultAsync<LoginRecord>(SelectUserSql, new { userid = userId });
         }
     }

@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 
 namespace HortiAms.Api.Repository.Auth
 {
@@ -14,8 +14,8 @@ namespace HortiAms.Api.Repository.Auth
                 try
                 {
                     using var scope = services.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<DapperContext>();
-                    using var connection = db.CreateConnection_HorticultureAMSConn();
+                    var db = scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
+                    using var connection = db.CreateConnection(HortiDb.Ams);
 
                     const string sql = """
                     DELETE FROM mas_refresh_tokens

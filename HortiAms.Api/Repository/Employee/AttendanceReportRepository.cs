@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Models.Employee;
 
@@ -10,13 +10,13 @@ namespace HortiAms.Api.Repository.Employee
         Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year);
         Task<Result<long>> SaveAsync(AttendanceReportModel report);
     }
-    public class AttendanceReportRepository(DapperContext db) : IAttendanceReportRepository
+    public class AttendanceReportRepository(IDbConnectionFactory dbFactory) : IAttendanceReportRepository
     {
         public async Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year)
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string sql = """
                 SELECT ReportId, DistrictId, AttendanceMonth, AttendanceYear,
                        FilePath, FileName, UploadedOn, UploadedBy
@@ -43,7 +43,7 @@ namespace HortiAms.Api.Repository.Employee
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
                 const string checkSql = """
                 SELECT ReportId FROM employee_attendance_reports
                 WHERE DistrictId = @DistrictId AND AttendanceMonth = @AttendanceMonth AND AttendanceYear = @AttendanceYear

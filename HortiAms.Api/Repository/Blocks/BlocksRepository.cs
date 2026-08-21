@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using HortiAms.Api.Data.Contexts;
+using HortiAms.Api.Data;
 using HortiAms.Shared.Common;
 using HortiAms.Shared.Dtos.Blocks;
 
@@ -11,13 +11,13 @@ namespace HortiAms.Api.Repository.Blocks
         Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId);
     }
 
-    public class BlocksRepository(DapperContext db) : IBlocksRepository
+    public class BlocksRepository(IDbConnectionFactory dbFactory) : IBlocksRepository
     {
         public async Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId)
         {
             try
             {
-                using var connection = db.CreateConnection_HorticultureAMSConn();
+                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
                 const string sql = """
                 SELECT
