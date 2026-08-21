@@ -8,8 +8,8 @@
     <script>
         (function () {
             var path = window.location.pathname;
-            var base = path.indexOf('/ufp/horti/ams/') === 0 ? '/ufp/horti/ams/' : '/';           //Staging
-            //var base = path.indexOf('/ams/') === 0 ? '/ams/' : '/';                                 //Live
+            //var base = path.indexOf('/ufp/horti/ams/') === 0 ? '/ufp/horti/ams/' : '/';           //Staging
+            var base = path.indexOf('/ams/') === 0 ? '/ams/' : '/';                                 //Live
             document.write('<base href="' + base + '">');
         })();
     </script>
