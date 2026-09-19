@@ -2,10 +2,12 @@
 @using HortiAms.Shared.Models.Attendance
 @using HortiAms.Client.Services.Dashboard
 @using HortiAms.Client.Services.Auth
+@using ClosedXML.Excel
 @inject AttendanceSummaryApiService AttendanceSummaryService
 @inject IUserContextService UserContextService
 @inject HttpClient Http
 @inject IJSRuntime JS
+@inject ISnackbar Snackbar
 @attribute [Authorize(Roles = "District")]
 
 <PageTitle>@Lang.Text("District Dashboard", "जिला डैशबोर्ड")</PageTitle>
@@ -140,17 +142,85 @@ else if (!_loading)
         _exporting = true;
         try
         {
-            var url = $"api/dashboard/summary/export?districtId={Uri.EscapeDataString(CurrentUser.UserId.Trim())}" +
-                      $"&month={SelectedMonth}&year={SelectedYear}&isHindi={Lang.IsHindi.ToString().ToLower()}";
+            if (Summaries is null || Summaries.Count == 0)
+            {
+                Snackbar.Add(Lang.Text("No data to export.", "निर्यात हेतु कोई डेटा नहीं।"), Severity.Warning);
+                return;
+            }
 
-            var response = await Http.GetAsync(url);
-            if (!response.IsSuccessStatusCode) return;
+            var isHindi = Lang.IsHindi;
+            var monthLabel = new DateTime(SelectedYear, SelectedMonth, 1).ToString("MMMM yyyy");
 
-            var stream = await response.Content.ReadAsStreamAsync();
+            using var workbook = new XLWorkbook();
+            var wsName = isHindi ? $"उपस्थिति सारांश {monthLabel}" : $"Attendance Summary {monthLabel}";
+            var ws = workbook.Worksheets.Add(wsName.Length > 31 ? wsName[..31] : wsName);
+
+            string[] headers = isHindi
+                ? new[] { "क्र.", "अधिकारी/कर्मचारी का नाम", "कर्मचारी कोड", "पदनाम", "माह में कुल दिवस",
+                      "माह में कुल उपस्थित दिवस", "माह में कुल अनुपस्थित दिवस", "माह में लिए गये आकस्मिक अवकाश",
+                      "अब तक लिए गये आकस्मिक अवकाश", "आकस्मिक अवकाश शेष", "माह में लिए गये ऐच्छिक अवकाश",
+                      "ऐच्छिक अवकाश शेष", "कुल वेतन देय दिवस" }
+                : new[] { "S.No", "Officer/Employee", "Employee Code", "Post", "Total Days In This Month",
+                      "Present Days In This Month", "Absent Days In This Month", "Casual Leave Days In This Month",
+                      "Total Casual Leave Taken Till Date", "Casual Leave Remaining", "Optional Leave In This Month",
+                      "Optional Leave Remaining", "Total Paid Days" };
+
+            for (int i = 0; i < headers.Length; i++)
+            {
+                var cell = ws.Cell(1, i + 1);
+                cell.Value = headers[i];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Alignment.WrapText = true;
+            }
+
+            int row = 2;
+            foreach (var s in Summaries)
+            {
+                ws.Cell(row, 1).Value = row - 1;
+                ws.Cell(row, 2).Value = s.EmployeeName;
+                ws.Cell(row, 3).Value = s.EmployeeCode;
+                ws.Cell(row, 4).Value = isHindi ? s.PostNameHin : s.PostNameEng;
+                ws.Cell(row, 5).Value = s.TotalDaysInMonth;
+                ws.Cell(row, 6).Value = s.PresentDays;
+                ws.Cell(row, 7).Value = s.AbsentDays;
+                ws.Cell(row, 8).Value = s.CasualLeaveThisMonth;
+                ws.Cell(row, 9).Value = s.CasualLeaveTakenTotal;
+
+                var clRemaining = ws.Cell(row, 10);
+                clRemaining.Value = s.CasualLeaveRemaining;
+                clRemaining.Style.Font.FontColor = s.CasualLeaveRemaining <= 3 ? XLColor.Red : XLColor.Green;
+
+                ws.Cell(row, 11).Value = s.OptionalLeaveThisMonth;
+
+                var olRemaining = ws.Cell(row, 12);
+                olRemaining.Value = s.OptionalLeaveRemaining;
+                olRemaining.Style.Font.FontColor = s.OptionalLeaveRemaining == 0 ? XLColor.Red : XLColor.Green;
+
+                ws.Cell(row, 13).Value = s.PaidDays;
+
+                for (int c = 1; c <= 13; c++)
+                    ws.Cell(row, c).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                row++;
+            }
+
+            ws.SheetView.FreezeRows(1);
+            ws.RangeUsed()?.SetAutoFilter();
+            ws.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Position = 0;
+
             var fileName = $"AttendanceSummary_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-
             using var streamRef = new DotNetStreamReference(stream);
-            await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+            await JS.InvokeVoidAsync("downloadFileFromBytes", fileName, streamRef);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(Lang.Text("Failed to export data.", "डेटा निर्यात करने में विफल।"), Severity.Error);
         }
         finally
         {
