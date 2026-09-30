@@ -31,7 +31,7 @@ builder.Services.AddScoped<LocalStorageService>();
 // HttpClient pointed at the Api project (not the WASM host itself)
 builder.Services.AddHttpClient("Api", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7099/");
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5152/");
 })
 .AddHttpMessageHandler<RefreshTokenDelegatingHandler>()
 .AddHttpMessageHandler<AuthorizationMessageHandler>();

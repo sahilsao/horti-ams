@@ -41,8 +41,7 @@ builder.Services.AddScoped<IAttendanceReportRepository, AttendanceReportReposito
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowClient", policy =>
-        policy.WithOrigins(
-                "https://localhost:7042",
+        policy.WithOrigins(              
                 "http://localhost:5078",
                 "https://cghorticulture.gov.in",
                 "https://www.cghorticulture.gov.in")
@@ -77,7 +76,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference(); // default route: /scalar/v1
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("AllowClient");
 
