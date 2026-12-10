@@ -1,9 +1,9 @@
 ﻿using HortiAms.Shared.Common;
-using HortiAms.Shared.Dtos.Auth;
-using HortiAms.Shared.Enums.Auth;
+using HortiAms.Shared.Dtos.Authentication;
+using HortiAms.Shared.Enums.Authentication;
 using HortiAms.Api.Helpers;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     public interface IAuthRepository
     {
@@ -15,7 +15,7 @@ namespace HortiAms.Api.Repository.Auth
         Task LogoutAsync(string? refreshToken = null);
     }
 
-    internal class AuthRepository(
+    internal class AuthenticationRepository(
         ILoginRepository loginRepository,
         IPasswordRepository passwordRepository,
         IJwtTokenRepository jwtTokenRepository,

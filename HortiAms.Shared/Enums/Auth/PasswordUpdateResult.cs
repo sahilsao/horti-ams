@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace HortiAms.Shared.Enums.Auth
+namespace HortiAms.Shared.Enums.Authentication
 {
     public enum PasswordUpdateResult
     {

@@ -1,6 +1,6 @@
 ﻿using System.Net.Http.Headers;
 
-namespace HortiAms.Client.Services.Auth
+namespace HortiAms.Client.Services.Authentication
 {
     public class AuthorizationMessageHandler(TokenAuthenticationStateProvider authStateProvider) : DelegatingHandler
     {

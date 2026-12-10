@@ -4,7 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 
-namespace HortiAms.Client.Services.Auth
+namespace HortiAms.Client.Services.Authentication
 {
     public class TokenAuthenticationStateProvider(IJSRuntime js) : AuthenticationStateProvider
     {

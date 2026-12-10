@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
 
-namespace HortiAms.Client.Services.Auth
+namespace HortiAms.Client.Services.Authentication
 {
     public interface IUserContextService
     {

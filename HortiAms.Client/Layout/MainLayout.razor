@@ -1,5 +1,5 @@
 ﻿@using HortiAms.Client.MultiLanguage
-@using HortiAms.Client.Services.Auth
+@using HortiAms.Client.Services.Authentication
 @using HortiAms.Client.Services.Common
 
 @inject LanguageService Lang
@@ -7,7 +7,7 @@
 @inject NavigationManager Nav
 @inject IDialogService DialogService
 @inject IUserContextService UserContextService
-@inject AuthApiService AuthService
+@inject AuthenticationApiService AuthService
 
 @inherits LayoutComponentBase
 @implements IDisposable
@@ -170,7 +170,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Auth Error: {ex}");
+            Console.WriteLine($"Authentication Error: {ex}");
         }
     }
 

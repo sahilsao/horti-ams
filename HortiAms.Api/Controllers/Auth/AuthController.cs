@@ -1,14 +1,14 @@
-﻿using HortiAms.Api.Repository.Auth;
-using HortiAms.Shared.Dtos.Auth;
+﻿using HortiAms.Api.Repository.Authentication;
+using HortiAms.Shared.Dtos.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiAms.Api.Controllers.Auth
+namespace HortiAms.Api.Controllers.Authentication
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController(IAuthRepository authRepository) : ControllerBase
+    public class AuthenticationController(IAuthRepository authRepository) : ControllerBase
     {
         [HttpPost("login")]
         [AllowAnonymous]

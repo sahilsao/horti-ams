@@ -1,11 +1,11 @@
-﻿using HortiAms.Shared.Models.Auth;
+﻿using HortiAms.Shared.Models.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     internal interface IJwtTokenRepository
     {

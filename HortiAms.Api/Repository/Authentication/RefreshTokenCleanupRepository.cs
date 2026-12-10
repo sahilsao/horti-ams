@@ -1,7 +1,7 @@
 ﻿using Dapper;
 using HortiAms.Api.Data;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     public class RefreshTokenCleanupRepository(IServiceProvider services, ILogger<RefreshTokenCleanupRepository> logger) : BackgroundService
     {

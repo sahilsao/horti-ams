@@ -1,5 +1,5 @@
 using HortiAms.Api.Data;
-using HortiAms.Api.Repository.Auth;
+using HortiAms.Api.Repository.Authentication;
 using HortiAms.Api.Repository.Blocks;
 using HortiAms.Api.Repository.Dashboard;
 using HortiAms.Api.Repository.Districts;
@@ -24,7 +24,7 @@ builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<IPasswordRepository, PasswordRepository>();
 builder.Services.AddScoped<IJwtTokenRepository, JwtTokenRepository>();
-builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IAuthRepository, AuthenticationRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddHostedService<RefreshTokenCleanupRepository>(); // if using cleanup
 

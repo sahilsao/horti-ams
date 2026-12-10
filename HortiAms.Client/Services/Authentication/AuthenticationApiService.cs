@@ -1,12 +1,12 @@
 ﻿using HortiAms.Shared.Common;
-using HortiAms.Shared.Dtos.Auth;
+using HortiAms.Shared.Dtos.Authentication;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Components.Authorization;
-using HortiAms.Shared.Enums.Auth;
+using HortiAms.Shared.Enums.Authentication;
 
-namespace HortiAms.Client.Services.Auth
+namespace HortiAms.Client.Services.Authentication
 {
-    public class AuthApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
+    public class AuthenticationApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
     {
         private readonly TokenAuthenticationStateProvider _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
 

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace HortiAms.Client.Pages.Auth.Models
+namespace HortiAms.Client.Pages.Authentication.Models
 {
     public class PasswordModel
     {

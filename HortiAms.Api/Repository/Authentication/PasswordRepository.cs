@@ -1,9 +1,9 @@
 ﻿using Dapper;
 using HortiAms.Api.Data;
-using HortiAms.Shared.Dtos.Auth;
-using HortiAms.Shared.Enums.Auth;
+using HortiAms.Shared.Dtos.Authentication;
+using HortiAms.Shared.Enums.Authentication;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     internal interface IPasswordRepository
     {

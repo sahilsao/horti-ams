@@ -1,6 +1,6 @@
 using HortiAms.Client;
 using HortiAms.Client.MultiLanguage;
-using HortiAms.Client.Services.Auth;
+using HortiAms.Client.Services.Authentication;
 using HortiAms.Client.Services.Blocks;
 using HortiAms.Client.Services.Common;
 using HortiAms.Client.Services.Dashboard;
@@ -18,7 +18,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddMudServices();
 
-// ── Auth
+// ── Authentication
 builder.Services.AddScoped<TokenAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<TokenAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();
@@ -39,7 +39,7 @@ builder.Services.AddHttpClient("Api", client =>
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
 
 builder.Services.AddScoped<LanguageService>();
-builder.Services.AddScoped<AuthApiService>();
+builder.Services.AddScoped<AuthenticationApiService>();
 
 // ── Feature Services (Master Data) — API-backed implementations
 

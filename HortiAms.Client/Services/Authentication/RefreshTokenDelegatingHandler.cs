@@ -1,8 +1,8 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
-using HortiAms.Shared.Dtos.Auth;
+using HortiAms.Shared.Dtos.Authentication;
 
-namespace HortiAms.Client.Services.Auth
+namespace HortiAms.Client.Services.Authentication
 {
     public class RefreshTokenDelegatingHandler(
         TokenAuthenticationStateProvider authStateProvider,

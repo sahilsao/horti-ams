@@ -1,10 +1,10 @@
 ﻿using Dapper;
 using HortiAms.Api.Data;
-using HortiAms.Shared.Models.Auth;
+using HortiAms.Shared.Models.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     public interface IRefreshTokenRepository
     {

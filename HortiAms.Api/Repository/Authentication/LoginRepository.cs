@@ -1,8 +1,8 @@
 ﻿using Dapper;
 using HortiAms.Api.Data;
-using HortiAms.Shared.Models.Auth;
+using HortiAms.Shared.Models.Authentication;
 
-namespace HortiAms.Api.Repository.Auth
+namespace HortiAms.Api.Repository.Authentication
 {
     internal interface ILoginRepository
     {

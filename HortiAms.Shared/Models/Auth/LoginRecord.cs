@@ -1,4 +1,4 @@
-﻿namespace HortiAms.Shared.Models.Auth
+﻿namespace HortiAms.Shared.Models.Authentication
 {
     public class LoginRecord
     {
