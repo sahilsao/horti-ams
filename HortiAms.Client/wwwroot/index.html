@@ -16,7 +16,9 @@
     <link rel="preload" id="webassembly" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@100..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@100..900&family=Outfit:wght@100..900&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="images/icons/horticulture.png" />
@@ -29,11 +31,30 @@
 
 <body>
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+
+        <div id="loading-screen" style="height:100%;width:100%;margin:0;position:fixed;background-color:#FBF8F1;">
+
+            <div
+                style="display: flex;flex-direction:column;gap:32px;justify-content: center;align-items:center;height:100%;width:100%;">
+                <center>
+                    <strong>
+                        संचालनालय <br />
+                        उद्यानिकी एवं प्रक्षेत्र वानिकी, छत्तीसगढ़<br />
+                        (छत्तीसगढ़ शासन, कृषि विकास एवं किसान कल्याण तथा जैव प्रौद्योगिकी विभाग)
+                    </strong>
+                </center>
+                <img src="images/icons/Coat_of_arms_of_Chhattisgarh.svg" alt="Logo" height="250px" />
+                <!-- Progress bar -->
+                <div role="progressbar" aria-label="Loading"
+                    style="width:240px;max-width:60%;height:4px;border-radius:2px;overflow:hidden;background-color:#d7d7df;">
+                    <!-- Blazor sets this variable as the app downloads. -->
+                    <div
+                        style="width:var(--blazor-load-percentage, 0%);height:100%;background-color:#594AE2;transition:width 0.2s ease-out;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
 
     <div id="blazor-error-ui">
