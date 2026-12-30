@@ -10,7 +10,7 @@ namespace HortiAms.Api.Controllers.Employee
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class EmployeeController(IEmployeeRepository employeeRepository) : ControllerBase
+    public class EmployeeController(EmployeeRepository employeeRepository) : ControllerBase
     {
         [HttpGet]
         [Authorize(Roles = "Admin")]

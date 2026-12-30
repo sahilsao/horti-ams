@@ -4,13 +4,8 @@ using HortiAms.Shared.Models.Authentication;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    internal interface ILoginRepository
-    {
-        Task<LoginRecord?> VerifyAsync(string userId, string password);
-        Task<LoginRecord?> GetByIdAsync(string userId);
-    }
 
-    internal class LoginRepository(IDbConnectionFactory dbFactory) : ILoginRepository
+    public class LoginRepository(IDbConnectionFactory dbFactory)
     {
         private const string SelectUserSql = """
             SELECT

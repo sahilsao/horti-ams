@@ -6,14 +6,7 @@ using System.Text;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    public interface IRefreshTokenRepository
-    {
-        Task<RefreshTokenRecord> StoreAsync(string userId, string rawToken, DateTime expires, string? ip);
-        Task<RefreshTokenRecord?> ValidateAsync(string rawToken);
-        Task RevokeAsync(RefreshTokenRecord token, string? replacedByHash = null);
-        Task RevokeAllForUserAsync(string userId);
-    }
-    internal class RefreshTokenRepository(IDbConnectionFactory dbFactory) : IRefreshTokenRepository
+    public class RefreshTokenRepository(IDbConnectionFactory dbFactory)
     {
         private static string Hash(string raw)
         {

@@ -5,14 +5,7 @@ using HortiAms.Shared.Enums.Authentication;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    internal interface IPasswordRepository
-    {
-        Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword);
-        Task<PasswordUpdateResult> AdminResetPasswordAsync(string userId, string newPassword);
-        Task<List<AccountDto>> GetDistrictAccountsAsync();
-    }
-
-    public class PasswordRepository(IDbConnectionFactory dbFactory) : IPasswordRepository
+    public class PasswordRepository(IDbConnectionFactory dbFactory)
     {
         public async Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword)
         {

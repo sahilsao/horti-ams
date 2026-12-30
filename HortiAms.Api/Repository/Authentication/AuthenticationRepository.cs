@@ -5,22 +5,13 @@ using HortiAms.Api.Helpers;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    public interface IAuthRepository
-    {
-        Task<Result<LoginResponseDto>> LoginAsync(string username, string password);
-        Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken);
-        Task<Result<PasswordUpdateResult>> ChangePasswordAsync(string currentPassword, string newPassword);
-        Task<Result<PasswordUpdateResult>> AdminResetPasswordAsync(string userId, string newPassword);
-        Task<Result<List<AccountDto>>> GetDistrictAccountsAsync();
-        Task LogoutAsync(string? refreshToken = null);
-    }
 
-    internal class AuthenticationRepository(
-        ILoginRepository loginRepository,
-        IPasswordRepository passwordRepository,
-        IJwtTokenRepository jwtTokenRepository,
-        IRefreshTokenRepository refreshTokenRepository,
-        IHttpContextAccessor httpContextAccessor) : IAuthRepository
+    public class AuthenticationRepository(
+        LoginRepository loginRepository,
+        PasswordRepository passwordRepository,
+        JwtTokenRepository jwtTokenRepository,
+        RefreshTokenRepository refreshTokenRepository,
+        HttpContextAccessor httpContextAccessor)
     {
 
         public async Task<Result<LoginResponseDto>> LoginAsync(string username, string password)

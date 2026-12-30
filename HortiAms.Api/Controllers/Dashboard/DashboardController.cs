@@ -9,7 +9,7 @@ namespace HortiAms.Api.Controllers.Dashboard
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin,District")]
-    public class DashboardController(IAttendanceSummaryRepository summaryRepository) : ControllerBase
+    public class DashboardController(AttendanceSummaryRepository summaryRepository) : ControllerBase
     {
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary([FromQuery] string? districtId, [FromQuery] int month, [FromQuery] int year)
@@ -29,7 +29,7 @@ namespace HortiAms.Api.Controllers.Dashboard
             if (!result.IsSuccess)
                 return Problem(detail: result.Error, statusCode: 500);
             return Ok(result.Value);
-        }       
+        }
 
         /// <summary>
         /// Enforces: District-role callers can only ever see their own district,

@@ -7,7 +7,7 @@ namespace HortiAms.Api.Controllers.Posts
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PostsController(IPostsRepository postRepository) : ControllerBase
+    public class PostsController(PostsRepository postRepository) : ControllerBase
     {
         [HttpGet]
         [Authorize]

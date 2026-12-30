@@ -5,20 +5,14 @@ using HortiAms.Shared.Dtos.Districts;
 
 namespace HortiAms.Api.Repository.Districts
 {
-    public interface IDistrictsRepository
-    {
-        /// <summary>Returns all districts</summary>
-        Task<Result<List<DistrictsDto>>> GetDistrictsAsync();
-    }
 
-    public class DistrictsRepository(IDbConnectionFactory dbFactory) : IDistrictsRepository
+    public class DistrictsRepository(IDbConnectionFactory dbFactory)
     {
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = """
                 SELECT district_id as DistrictId, district_name_en as DistrictName, district_name_hi as DistrictNameHindi
                 FROM mas_district_office Where state_code = '22'
                 ORDER BY
@@ -29,13 +23,9 @@ namespace HortiAms.Api.Repository.Districts
                 END,
                 DistrictName
                 """;
-                var result = await connection.QueryAsync<DistrictsDto>(sql);
-                return Result<List<DistrictsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DistrictsDto>>.Failure($"Failed to fetch districts: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<DistrictsDto>(sql);
+            return Result<List<DistrictsDto>>.Success(result.ToList());
+
         }
     }
 }

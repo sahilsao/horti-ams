@@ -14,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Services to the container.
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 
@@ -21,27 +22,27 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 
 // ── Services
-builder.Services.AddScoped<ILoginRepository, LoginRepository>();
-builder.Services.AddScoped<IPasswordRepository, PasswordRepository>();
-builder.Services.AddScoped<IJwtTokenRepository, JwtTokenRepository>();
-builder.Services.AddScoped<IAuthRepository, AuthenticationRepository>();
-builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddScoped<LoginRepository>();
+builder.Services.AddScoped<PasswordRepository>();
+builder.Services.AddScoped<JwtTokenRepository>();
+builder.Services.AddScoped<AuthenticationRepository>();
+builder.Services.AddScoped<RefreshTokenRepository>();
 builder.Services.AddHostedService<RefreshTokenCleanupRepository>(); // if using cleanup
 
-builder.Services.AddScoped<IDistrictsRepository, DistrictsRepository>();
-builder.Services.AddScoped<IBlocksRepository, BlocksRepository>();
-builder.Services.AddScoped<IPostsRepository, PostsRepository>();
-builder.Services.AddScoped<IAttendanceSummaryRepository, AttendanceSummaryRepository>();
+builder.Services.AddScoped<DistrictsRepository>();
+builder.Services.AddScoped<BlocksRepository>();
+builder.Services.AddScoped<PostsRepository>();
+builder.Services.AddScoped<AttendanceSummaryRepository>();
 
-builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
-builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
-builder.Services.AddScoped<IAttendanceReportRepository, AttendanceReportRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<AttendanceRepository>();
+builder.Services.AddScoped<AttendanceReportRepository>();
 
 // ── CORS (allow the WASM client to call this API)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowClient", policy =>
-        policy.WithOrigins(              
+        policy.WithOrigins(
                 "http://localhost:5078",
                 "https://cghorticulture.gov.in",
                 "https://www.cghorticulture.gov.in")
@@ -69,6 +70,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -81,10 +84,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+app.UseStaticFiles();
 app.UseCors("AllowClient");
 
 app.UseAuthentication(); // will start doing something once JWT is added
 app.UseAuthorization();
 app.MapControllers();
-app.UseStaticFiles();
 app.Run();

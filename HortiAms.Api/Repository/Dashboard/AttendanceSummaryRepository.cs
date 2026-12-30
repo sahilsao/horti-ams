@@ -5,20 +5,15 @@ using HortiAms.Shared.Models.Attendance;
 
 namespace HortiAms.Api.Repository.Dashboard
 {
-    public interface IAttendanceSummaryRepository
-    {
-        Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year);
-        Task<Result<Dictionary<string, List<AttendanceModel>>>> GetEmployeeWiseSummaryForAllDistrictsAsync(int month, int year);
-    }
 
-    public class AttendanceSummaryRepository(IDbConnectionFactory dbFactory) : IAttendanceSummaryRepository
+
+    public class AttendanceSummaryRepository(IDbConnectionFactory dbFactory)
     {
         public async Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = """
                 SELECT
                     a.EmployeeCode,
                     a.AttendanceMonth,
@@ -46,22 +41,17 @@ namespace HortiAms.Api.Repository.Dashboard
                   AND (a.IsDeleted = 0 OR a.IsDeleted IS NULL)
                 ORDER BY e.EmployeeCode
                 """;
-                var result = await connection.QueryAsync<AttendanceModel>(
-                    sql, new { DistrictId = districtId, Month = month, Year = year });
-                return Result<List<AttendanceModel>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<AttendanceModel>>.Failure($"Failed to fetch summary: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<AttendanceModel>(
+                sql, new { DistrictId = districtId, Month = month, Year = year });
+            return Result<List<AttendanceModel>>.Success(result.ToList());
+
         }
 
         public async Task<Result<Dictionary<string, List<AttendanceModel>>>> GetEmployeeWiseSummaryForAllDistrictsAsync(int month, int year)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = """
                 SELECT
                     e.DistrictId                           AS DistrictId,
                     a.EmployeeCode,
@@ -90,18 +80,14 @@ namespace HortiAms.Api.Repository.Dashboard
                 ORDER BY e.DistrictId, e.EmployeeCode
                 """;
 
-                var rows = await connection.QueryAsync<AttendanceModel>(sql, new { Month = month, Year = year });
+            var rows = await connection.QueryAsync<AttendanceModel>(sql, new { Month = month, Year = year });
 
-                var grouped = rows
-                    .GroupBy(r => r.DistrictId.ToString())
-                    .ToDictionary(g => g.Key, g => g.ToList());
+            var grouped = rows
+                .GroupBy(r => r.DistrictId.ToString())
+                .ToDictionary(g => g.Key, g => g.ToList());
 
-                return Result<Dictionary<string, List<AttendanceModel>>>.Success(grouped);
-            }
-            catch (Exception ex)
-            {
-                return Result<Dictionary<string, List<AttendanceModel>>>.Failure($"Failed to fetch summaries: {ex.Message}");
-            }
+            return Result<Dictionary<string, List<AttendanceModel>>>.Success(grouped);
+
         }
     }
 }

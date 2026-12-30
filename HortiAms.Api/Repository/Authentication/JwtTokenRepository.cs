@@ -7,13 +7,8 @@ using System.Text;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    internal interface IJwtTokenRepository
-    {
-        (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress);
-        (string token, DateTime expires) GenerateRefreshToken();
-    }
 
-    internal class JwtTokenRepository(IConfiguration config) : IJwtTokenRepository
+    public class JwtTokenRepository(IConfiguration config)
     {
         public (string Token, DateTime ExpiresAtUtc) GenerateToken(LoginRecord user, string? ipAddress)
         {

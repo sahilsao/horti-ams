@@ -11,27 +11,21 @@ namespace HortiAms.Api.Repository.Authentication
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                try
-                {
-                    using var scope = services.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
-                    using var connection = db.CreateConnection(HortiDb.Ams);
 
-                    const string sql = """
+                using var scope = services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
+                using var connection = db.CreateConnection(HortiDb.Ams);
+
+                const string sql = """
                     DELETE FROM mas_refresh_tokens
                     WHERE expires_at < UTC_TIMESTAMP()
                        OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))
                     """;
 
-                    var deleted = await connection.ExecuteAsync(sql);
-                    if (deleted > 0)
-                    {
-                        logger.LogInformation("Refresh token cleanup removed {Count} rows.", deleted);
-                    }
-                }
-                catch (Exception ex)
+                var deleted = await connection.ExecuteAsync(sql);
+                if (deleted > 0)
                 {
-                    logger.LogError(ex, "Refresh token cleanup failed.");
+                    logger.LogInformation("Refresh token cleanup removed {Count} rows.", deleted);
                 }
 
                 await Task.Delay(Interval, stoppingToken);

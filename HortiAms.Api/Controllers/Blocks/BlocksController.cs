@@ -5,7 +5,7 @@ namespace HortiAms.Api.Controllers.Blocks
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class BlocksController(IBlocksRepository blocksRepository) : ControllerBase
+    public class BlocksController(BlocksRepository blocksRepository) : ControllerBase
     {
         [HttpGet]
         public async Task<IActionResult> GetBlocks([FromQuery] string districtId)

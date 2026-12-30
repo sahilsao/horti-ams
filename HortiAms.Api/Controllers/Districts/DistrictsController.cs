@@ -5,7 +5,7 @@ namespace HortiAms.Api.Controllers.Districts
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DistrictsController(IDistrictsRepository districtRepository) : ControllerBase
+    public class DistrictsController(DistrictsRepository districtRepository) : ControllerBase
     {
         [HttpGet]
         public async Task<IActionResult> GetDistricts()

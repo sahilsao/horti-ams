@@ -12,8 +12,8 @@ namespace HortiAms.Api.Controllers.Employee
     [ApiController]
     [Authorize]
     public class AttendanceReportController(
-        IAttendanceReportRepository reportRepository,
-        IDistrictsRepository districtsRepository,
+        AttendanceReportRepository reportRepository,
+        DistrictsRepository districtsRepository,
         IWebHostEnvironment env) : ControllerBase
     {
         private const long MaxFileSizeBytes = 5 * 1024 * 1024;

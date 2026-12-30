@@ -6,40 +6,31 @@ using HortiAms.Shared.Models.Attendance;
 
 namespace HortiAms.Api.Repository.Employee
 {
-    public interface IAttendanceRepository
-    {
-        Task<Result<int>> SaveAsync(AttendanceModel model);
-        Task<Result<AttendanceModel>> GetByEmployeeMonthAsync(string employeeCode, int month, int year);
-        Task<int> GetEmployeeCasualLeaveTotalAsync(string employeeCode);
-        Task<int> GetEmployeeOptionalLeaveTotalAsync(string employeeCode);
-        Task<string?> GetEmployeeDistrictIdAsync(string employeeCode);
-    }
 
-    public class AttendanceRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) : IAttendanceRepository
+    public class AttendanceRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
     {
         public async Task<Result<int>> SaveAsync(AttendanceModel model)
         {
-            try
-            {
-                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                connection.Open();
-                using var transaction = connection.BeginTransaction();
 
-                // Get employee's district
-                const string districtSql = """
+            model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            connection.Open();
+            using var transaction = connection.BeginTransaction();
+
+            // Get employee's district
+            const string districtSql = """
                 SELECT DistrictId
                 FROM mas_employees
                 WHERE EmployeeCode = @EmployeeCode
                 """;
 
-                var districtId = await connection.ExecuteScalarAsync<int>(
-                    districtSql,
-                    new { model.EmployeeCode },
-                    transaction);
+            var districtId = await connection.ExecuteScalarAsync<int>(
+                districtSql,
+                new { model.EmployeeCode },
+                transaction);
 
-                // Check whether a later month's report has already been uploaded
-                const string lockSql = """
+            // Check whether a later month's report has already been uploaded
+            const string lockSql = """
                 SELECT EXISTS
                 (
                     SELECT 1
@@ -56,31 +47,30 @@ namespace HortiAms.Api.Repository.Employee
                 );
                 """;
 
-                bool isLocked = await connection.ExecuteScalarAsync<bool>(
-                    lockSql,
-                    new
-                    {
-                        DistrictId = districtId,
-                        Year = model.AttendanceYear,
-                        Month = model.AttendanceMonth
-                    },
-                    transaction);
-
-                if (isLocked)
+            bool isLocked = await connection.ExecuteScalarAsync<bool>(
+                lockSql,
+                new
                 {
-                    transaction.Rollback();
+                    DistrictId = districtId,
+                    Year = model.AttendanceYear,
+                    Month = model.AttendanceMonth
+                },
+                transaction);
 
-                    return Result<int>.Failure(
-                        "Attendance cannot be modified because attendance for a later month has already been finalized.");
-                }
+            if (isLocked)
+            {
+                transaction.Rollback();
 
-                try
-                {
-                    int rows;
+                return Result<int>.Failure(
+                    "Attendance cannot be modified because attendance for a later month has already been finalized.");
+            }
 
-                    if (model.AttendanceId == 0)
-                    {
-                        const string sql = """
+
+            int rows;
+
+            if (model.AttendanceId == 0)
+            {
+                const string sql = """
                         INSERT INTO employee_attendance
                         (
                             EmployeeCode, AttendanceMonth, AttendanceYear,
@@ -98,11 +88,11 @@ namespace HortiAms.Api.Repository.Employee
                             @Remark, @CreatedBy, NOW(), @IPAddress
                         )
                         """;
-                        rows = await connection.ExecuteAsync(sql, model, transaction);
-                    }
-                    else
-                    {
-                        const string sql = """
+                rows = await connection.ExecuteAsync(sql, model, transaction);
+            }
+            else
+            {
+                const string sql = """
                         UPDATE employee_attendance SET
                             TotalDaysInMonth        = @TotalDaysInMonth,
                             PresentDays             = @PresentDays,
@@ -116,38 +106,28 @@ namespace HortiAms.Api.Repository.Employee
                             IPAddress               = @IPAddress
                         WHERE AttendanceId = @AttendanceId
                         """;
-                        rows = await connection.ExecuteAsync(sql, model, transaction);
-                    }
+                rows = await connection.ExecuteAsync(sql, model, transaction);
+            }
 
-                    const string updateEmployeeSql = """
+            const string updateEmployeeSql = """
                     UPDATE mas_employees SET
                         CasualLeaveTakenTotal = @CasualLeaveTakenTotal,
                         OptionalLeaveTakenTotal = @OptionalLeaveTakenTotal
                     WHERE EmployeeCode = @EmployeeCode
                     """;
-                    await connection.ExecuteAsync(updateEmployeeSql, model, transaction);
+            await connection.ExecuteAsync(updateEmployeeSql, model, transaction);
 
-                    transaction.Commit();
-                    return Result<int>.Success(rows);
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    throw;
-                }
-            }
-            catch (Exception ex)
-            {
-                return Result<int>.Failure($"Failed to save attendance: {ex.Message}");
-            }
+            transaction.Commit();
+            return Result<int>.Success(rows);
+
+
         }
 
         public async Task<Result<AttendanceModel>> GetByEmployeeMonthAsync(string employeeCode, int month, int year)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = """
                 SELECT a.*, e.EmployeeName
                 FROM employee_attendance a
                 JOIN mas_employees e ON a.EmployeeCode = e.EmployeeCode
@@ -156,38 +136,30 @@ namespace HortiAms.Api.Repository.Employee
                   AND a.AttendanceYear  = @Year
                 ORDER BY a.EmployeeCode
                 """;
-                var result = await connection.QueryFirstOrDefaultAsync<AttendanceModel>(
-                    sql, new { EmployeeCode = employeeCode, Month = month, Year = year });
-                return result is not null
-                    ? Result<AttendanceModel>.Success(result)
-                    : Result<AttendanceModel>.Failure("No record found.");
-            }
-            catch (Exception ex)
-            {
-                return Result<AttendanceModel>.Failure($"Failed to fetch attendance: {ex.Message}");
-            }
+            var result = await connection.QueryFirstOrDefaultAsync<AttendanceModel>(
+                sql, new { EmployeeCode = employeeCode, Month = month, Year = year });
+            return result is not null
+                ? Result<AttendanceModel>.Success(result)
+                : Result<AttendanceModel>.Failure("No record found.");
+
         }
 
         public async Task<int> GetEmployeeCasualLeaveTotalAsync(string employeeCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = "SELECT IFNULL(CasualLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
-                return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
-            }
-            catch { return 0; }
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = "SELECT IFNULL(CasualLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
+            return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
+
         }
 
         public async Task<int> GetEmployeeOptionalLeaveTotalAsync(string employeeCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                const string sql = "SELECT IFNULL(OptionalLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
-                return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
-            }
-            catch { return 0; }
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            const string sql = "SELECT IFNULL(OptionalLeaveTakenTotal, 0) FROM mas_employees WHERE EmployeeCode = @EmployeeCode";
+            return await connection.ExecuteScalarAsync<int>(sql, new { EmployeeCode = employeeCode });
+
         }
 
         /// <summary>Used by the controller to verify a District-role caller owns this employee before saving attendance.</summary>

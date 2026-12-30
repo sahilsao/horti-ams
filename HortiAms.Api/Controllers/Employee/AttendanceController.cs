@@ -9,7 +9,7 @@ namespace HortiAms.Api.Controllers.Employee
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "District")]
-    public class AttendanceController(IAttendanceRepository attendanceRepository) : ControllerBase
+    public class AttendanceController(AttendanceRepository attendanceRepository) : ControllerBase
     {
         [HttpPost]
         public async Task<IActionResult> Save(AttendanceModel model)

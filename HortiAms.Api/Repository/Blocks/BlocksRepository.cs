@@ -5,21 +5,14 @@ using HortiAms.Shared.Dtos.Blocks;
 
 namespace HortiAms.Api.Repository.Blocks
 {
-    public interface IBlocksRepository
-    {
-        /// <summary>Returns all blocks for a given district, ordered by name.</summary>
-        Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId);
-    }
 
-    public class BlocksRepository(IDbConnectionFactory dbFactory) : IBlocksRepository
+    public class BlocksRepository(IDbConnectionFactory dbFactory)
     {
         public async Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
 
-                const string sql = """
+            const string sql = """
                 SELECT
                     BlockCode,
                     BlockNameEng,
@@ -29,13 +22,9 @@ namespace HortiAms.Api.Repository.Blocks
                 ORDER BY BlockNameEng
                 """;
 
-                var result = await connection.QueryAsync<BlocksDto>(sql, new { DistrictId = districtId });
-                return Result<List<BlocksDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BlocksDto>>.Failure($"Failed to fetch blocks: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BlocksDto>(sql, new { DistrictId = districtId });
+            return Result<List<BlocksDto>>.Success(result.ToList());
+
         }
     }
 }

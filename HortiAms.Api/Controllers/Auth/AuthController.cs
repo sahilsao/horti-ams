@@ -8,7 +8,7 @@ namespace HortiAms.Api.Controllers.Authentication
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthenticationController(IAuthRepository authRepository) : ControllerBase
+    public class AuthenticationController(AuthenticationRepository authRepository) : ControllerBase
     {
         [HttpPost("login")]
         [AllowAnonymous]

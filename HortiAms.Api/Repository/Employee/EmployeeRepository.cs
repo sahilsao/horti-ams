@@ -6,15 +6,8 @@ using HortiAms.Shared.Models.Employee;
 
 namespace HortiAms.Api.Repository.Employee
 {
-    public interface IEmployeeRepository
-    {
-        Task<Result<int>> SaveAsync(EmployeeModel model);
-        Task<Result<List<EmployeeModel>>> GetAllAsync();
-        Task<Result<EmployeeModel>> GetByIdAsync(long employeeId);
-        Task<Result<List<EmployeeModel>>> GetByDistrictIdAsync(string districtId);
-        Task<Result<int>> DeleteAsync(long employeeId);
-    }
-    public class EmployeeRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) : IEmployeeRepository
+
+    public class EmployeeRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
     {
         private const string PostJoins = """
         LEFT JOIN mas_employeeposts emp ON e.PostCode = emp.postcode
@@ -51,20 +44,19 @@ namespace HortiAms.Api.Repository.Employee
 
         public async Task<Result<int>> SaveAsync(EmployeeModel model)
         {
-            try
+
+            model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
+            var actor = httpContextAccessor.HttpContext?.User.Identity?.Name ?? "Admin";
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+
+            if (model.EmployeeId == 0)
             {
-                model.IPAddress = IpAddressHelper.GetClientIp(httpContextAccessor);
-                var actor = httpContextAccessor.HttpContext?.User.Identity?.Name ?? "Admin";
+                const string codeSql = "SELECT COALESCE(MAX(EmployeeId),0) + 1 FROM mas_employees";
+                var nextId = await connection.ExecuteScalarAsync<long>(codeSql);
+                model.EmployeeCode = $"EMP{nextId:D3}";
 
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-
-                if (model.EmployeeId == 0)
-                {
-                    const string codeSql = "SELECT COALESCE(MAX(EmployeeId),0) + 1 FROM mas_employees";
-                    var nextId = await connection.ExecuteScalarAsync<long>(codeSql);
-                    model.EmployeeCode = $"EMP{nextId:D3}";
-
-                    const string insertSql = """
+                const string insertSql = """
                     INSERT INTO mas_employees
                     (
                         EmployeeCode, DistrictId, BlockCode, PostCode,
@@ -78,25 +70,25 @@ namespace HortiAms.Api.Repository.Employee
                         @CreatedBy, @IPAddress
                     )
                     """;
-                    var rows = await connection.ExecuteAsync(insertSql, new
-                    {
-                        model.EmployeeCode,
-                        model.DistrictId,
-                        model.BlockCode,
-                        model.PostCode,
-                        model.EmployeeName,
-                        model.EmployeeFatherName,
-                        model.EmployeeMobileNumber,
-                        model.CasualLeaveTakenTotal,
-                        model.OptionalLeaveTakenTotal,
-                        CreatedBy = actor,
-                        model.IPAddress
-                    });
-                    return Result<int>.Success(rows);
-                }
-                else
+                var rows = await connection.ExecuteAsync(insertSql, new
                 {
-                    const string updateSql = """
+                    model.EmployeeCode,
+                    model.DistrictId,
+                    model.BlockCode,
+                    model.PostCode,
+                    model.EmployeeName,
+                    model.EmployeeFatherName,
+                    model.EmployeeMobileNumber,
+                    model.CasualLeaveTakenTotal,
+                    model.OptionalLeaveTakenTotal,
+                    CreatedBy = actor,
+                    model.IPAddress
+                });
+                return Result<int>.Success(rows);
+            }
+            else
+            {
+                const string updateSql = """
                     UPDATE mas_employees
                     SET
                         DistrictId       = @DistrictId,
@@ -112,35 +104,30 @@ namespace HortiAms.Api.Repository.Employee
                         IPAddress        = @IPAddress
                     WHERE EmployeeId = @EmployeeId 
                     """;
-                    var rows = await connection.ExecuteAsync(updateSql, new
-                    {
-                        model.DistrictId,
-                        model.BlockCode,
-                        model.PostCode,
-                        model.EmployeeName,
-                        model.EmployeeFatherName,
-                        model.EmployeeMobileNumber,
-                        model.CasualLeaveTakenTotal,
-                        model.OptionalLeaveTakenTotal,
-                        UpdatedBy = actor,
-                        model.IPAddress,
-                        model.EmployeeId
-                    });
-                    return Result<int>.Success(rows);
-                }
+                var rows = await connection.ExecuteAsync(updateSql, new
+                {
+                    model.DistrictId,
+                    model.BlockCode,
+                    model.PostCode,
+                    model.EmployeeName,
+                    model.EmployeeFatherName,
+                    model.EmployeeMobileNumber,
+                    model.CasualLeaveTakenTotal,
+                    model.OptionalLeaveTakenTotal,
+                    UpdatedBy = actor,
+                    model.IPAddress,
+                    model.EmployeeId
+                });
+                return Result<int>.Success(rows);
             }
-            catch (Exception ex)
-            {
-                return Result<int>.Failure($"Failed to save employee: {ex.Message}");
-            }
+
         }
 
         public async Task<Result<List<EmployeeModel>>> GetAllAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                var sql = $"""
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
                 {EmployeeFromJoins}
@@ -148,44 +135,33 @@ namespace HortiAms.Api.Repository.Employee
                 WHERE e.IsDeleted = 0
                 ORDER BY e.EmployeeId DESC
                 """;
-                var result = await connection.QueryAsync<EmployeeModel>(sql);
-                return Result<List<EmployeeModel>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<EmployeeModel>>.Failure($"Failed to fetch employees: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<EmployeeModel>(sql);
+            return Result<List<EmployeeModel>>.Success(result.ToList());
+
         }
 
         public async Task<Result<EmployeeModel>> GetByIdAsync(long employeeId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                var sql = $"""
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
                 {EmployeeFromJoins}
                 {PostJoins}
                 WHERE e.EmployeeId = @EmployeeId
                 """;
-                var employee = await connection.QueryFirstOrDefaultAsync<EmployeeModel>(sql, new { EmployeeId = employeeId });
-                return employee is not null
-                    ? Result<EmployeeModel>.Success(employee)
-                    : Result<EmployeeModel>.Failure($"Employee {employeeId} not found.");
-            }
-            catch (Exception ex)
-            {
-                return Result<EmployeeModel>.Failure($"Failed to fetch employee: {ex.Message}");
-            }
+            var employee = await connection.QueryFirstOrDefaultAsync<EmployeeModel>(sql, new { EmployeeId = employeeId });
+            return employee is not null
+                ? Result<EmployeeModel>.Success(employee)
+                : Result<EmployeeModel>.Failure($"Employee {employeeId} not found.");
+
         }
 
         public async Task<Result<List<EmployeeModel>>> GetByDistrictIdAsync(string districtId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                var sql = $"""
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            var sql = $"""
                 {EmployeeSelectBase}
                 {PostColumns}
                 {EmployeeFromJoins}
@@ -193,61 +169,51 @@ namespace HortiAms.Api.Repository.Employee
                 WHERE e.DistrictId = @DistrictId
                 ORDER BY e.EmployeeId DESC
                 """;
-                var result = await connection.QueryAsync<EmployeeModel>(sql, new { DistrictId = districtId });
-                return result.Any()
-                    ? Result<List<EmployeeModel>>.Success(result.ToList())
-                    : Result<List<EmployeeModel>>.Failure($"No employees found for District {districtId}.");
-            }
-            catch (Exception ex)
-            {
-                return Result<List<EmployeeModel>>.Failure($"Failed to fetch employees by district: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<EmployeeModel>(sql, new { DistrictId = districtId });
+            return result.Any()
+                ? Result<List<EmployeeModel>>.Success(result.ToList())
+                : Result<List<EmployeeModel>>.Failure($"No employees found for District {districtId}.");
+
         }
 
         public async Task<Result<int>> DeleteAsync(long employeeId)
         {
+            using var connection = dbFactory.CreateConnection(HortiDb.Ams);
+            connection.Open();
+            using var transaction = connection.BeginTransaction();
+
             try
             {
-                using var connection = dbFactory.CreateConnection(HortiDb.Ams);
-                connection.Open();
-                using var transaction = connection.BeginTransaction();
+                const string getCodeSql = "SELECT EmployeeCode FROM mas_employees WHERE EmployeeId = @EmployeeId";
+                var employeeCode = await connection.ExecuteScalarAsync<string>(
+                    getCodeSql, new { EmployeeId = employeeId }, transaction);
 
-                try
-                {
-                    const string getCodeSql = "SELECT EmployeeCode FROM mas_employees WHERE EmployeeId = @EmployeeId";
-                    var employeeCode = await connection.ExecuteScalarAsync<string>(
-                        getCodeSql, new { EmployeeId = employeeId }, transaction);
+                if (string.IsNullOrEmpty(employeeCode))
+                    return Result<int>.Failure("Employee not found.");
 
-                    if (string.IsNullOrEmpty(employeeCode))
-                        return Result<int>.Failure("Employee not found.");
-
-                    const string deleteAttendanceSql = """
+                const string deleteAttendanceSql = """
                     UPDATE employee_attendance
                     SET IsDeleted = 1, UpdatedAt = NOW()
                     WHERE EmployeeCode = @EmployeeCode
                     """;
-                    await connection.ExecuteAsync(deleteAttendanceSql, new { EmployeeCode = employeeCode }, transaction);
+                await connection.ExecuteAsync(deleteAttendanceSql, new { EmployeeCode = employeeCode }, transaction);
 
-                    const string deleteEmployeeSql = """
+                const string deleteEmployeeSql = """
                     UPDATE mas_employees
                     SET IsDeleted = 1, UpdatedAt = NOW()
                     WHERE EmployeeId = @EmployeeId
                     """;
-                    var rows = await connection.ExecuteAsync(deleteEmployeeSql, new { EmployeeId = employeeId }, transaction);
+                var rows = await connection.ExecuteAsync(deleteEmployeeSql, new { EmployeeId = employeeId }, transaction);
 
-                    transaction.Commit();
-                    return Result<int>.Success(rows);
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    throw;
-                }
+                transaction.Commit();
+                return Result<int>.Success(rows);
             }
-            catch (Exception ex)
+            catch
             {
-                return Result<int>.Failure($"Failed to delete employee: {ex.Message}");
+                transaction.Rollback();
+                throw;
             }
+
         }
     }
 }
