@@ -7,7 +7,7 @@ using HortiAms.Shared.Models.Employee;
 namespace HortiAms.Api.Repository.Employee
 {
 
-    public class EmployeeRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
+    public class EmployeeRepository(MySqlConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
     {
         private const string PostJoins = """
         LEFT JOIN mas_employeeposts emp ON e.PostCode = emp.postcode

@@ -19,7 +19,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 
 // ── Database Factory
-builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
+builder.Services.AddScoped<MySqlConnectionFactory>();
 
 // ── Services
 builder.Services.AddScoped<LoginRepository>();

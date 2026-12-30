@@ -6,7 +6,7 @@ using HortiAms.Shared.Dtos.Districts;
 namespace HortiAms.Api.Repository.Districts
 {
 
-    public class DistrictsRepository(IDbConnectionFactory dbFactory)
+    public class DistrictsRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<DistrictsDto>>> GetDistrictsAsync()
         {

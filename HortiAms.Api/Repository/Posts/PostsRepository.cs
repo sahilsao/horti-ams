@@ -5,7 +5,7 @@ using HortiAms.Shared.Dtos.Posts;
 
 namespace HortiAms.Api.Repository.Posts
 {
-    public class PostsRepository(IDbConnectionFactory dbFactory)
+    public class PostsRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<PostsDto>>> GetPostsAsync()
         {

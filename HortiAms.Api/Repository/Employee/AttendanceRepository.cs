@@ -7,7 +7,7 @@ using HortiAms.Shared.Models.Attendance;
 namespace HortiAms.Api.Repository.Employee
 {
 
-    public class AttendanceRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
+    public class AttendanceRepository(MySqlConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
     {
         public async Task<Result<int>> SaveAsync(AttendanceModel model)
         {

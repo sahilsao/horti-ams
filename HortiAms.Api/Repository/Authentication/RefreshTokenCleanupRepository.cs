@@ -13,7 +13,7 @@ namespace HortiAms.Api.Repository.Authentication
             {
 
                 using var scope = services.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
+                var db = scope.ServiceProvider.GetRequiredService<MySqlConnectionFactory>();
                 using var connection = db.CreateConnection(HortiDb.Ams);
 
                 const string sql = """

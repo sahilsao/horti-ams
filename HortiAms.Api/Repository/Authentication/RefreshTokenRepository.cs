@@ -6,7 +6,7 @@ using System.Text;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    public class RefreshTokenRepository(IDbConnectionFactory dbFactory)
+    public class RefreshTokenRepository(MySqlConnectionFactory dbFactory)
     {
         private static string Hash(string raw)
         {

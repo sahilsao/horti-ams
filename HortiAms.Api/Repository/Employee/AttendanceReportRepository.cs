@@ -5,7 +5,7 @@ using HortiAms.Shared.Models.Employee;
 
 namespace HortiAms.Api.Repository.Employee
 {
-    public class AttendanceReportRepository(IDbConnectionFactory dbFactory)
+    public class AttendanceReportRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<AttendanceReportModel>> GetByDistrictMonthAsync(string districtId, int month, int year)
         {

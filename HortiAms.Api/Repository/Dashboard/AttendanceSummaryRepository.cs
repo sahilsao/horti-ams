@@ -7,7 +7,7 @@ namespace HortiAms.Api.Repository.Dashboard
 {
 
 
-    public class AttendanceSummaryRepository(IDbConnectionFactory dbFactory)
+    public class AttendanceSummaryRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<AttendanceModel>>> GetEmployeeWiseSummaryAsync(string districtId, int month, int year)
         {

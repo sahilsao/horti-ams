@@ -5,7 +5,7 @@ using HortiAms.Shared.Enums.Authentication;
 
 namespace HortiAms.Api.Repository.Authentication
 {
-    public class PasswordRepository(IDbConnectionFactory dbFactory)
+    public class PasswordRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<PasswordUpdateResult> UpdatePasswordAsync(string userId, string currentPassword, string newPassword)
         {

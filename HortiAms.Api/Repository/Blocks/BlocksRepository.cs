@@ -5,8 +5,7 @@ using HortiAms.Shared.Dtos.Blocks;
 
 namespace HortiAms.Api.Repository.Blocks
 {
-
-    public class BlocksRepository(IDbConnectionFactory dbFactory)
+    public class BlocksRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<BlocksDto>>> GetBlocksAsync(string districtId)
         {

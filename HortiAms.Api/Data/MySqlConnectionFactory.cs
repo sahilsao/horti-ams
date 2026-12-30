@@ -8,12 +8,8 @@ public enum HortiDb
     Ams,        // maps to "HorticultureAmsConn"
 }
 
-public interface IDbConnectionFactory
-{
-    IDbConnection CreateConnection(HortiDb db = HortiDb.Ams);
-}
 
-public class MySqlConnectionFactory(IConfiguration configuration) : IDbConnectionFactory
+public class MySqlConnectionFactory(IConfiguration configuration)
 {
     private static readonly Dictionary<HortiDb, string> ConnectionNames = new()
     {
